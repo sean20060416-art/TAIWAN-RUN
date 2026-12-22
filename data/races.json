@@ -1,7 +1,47 @@
 {
-  "updatedAt": "2026-12-22T00:00:00.000Z",
-  "count": 8,
+  "updatedAt": "2026-12-22T03:49:05.808Z",
+  "count": 13,
   "races": [
+    {
+      "id": "2027南山人壽臺北國道馬拉松-飆速半程馬拉松-2027-01-07",
+      "name": "2027南山人壽臺北國道馬拉松-飆速半程馬拉松",
+      "date": "2027-01-07",
+      "regDeadline": "",
+      "region": "北部",
+      "city": "",
+      "distances": [
+        "半馬",
+        "10K"
+      ],
+      "status": "open",
+      "statusText": "熱烈報名中",
+      "platform": "中華民國路跑協會",
+      "url": "https://www.sportsnet.org.tw/online_reg_rule.php?race_no=21270307",
+      "elevation": "",
+      "tags": [
+        "山路挑戰"
+      ]
+    },
+    {
+      "id": "2027南山人壽臺北國道馬拉松-四人驅動接力組-2027-01-07",
+      "name": "2027南山人壽臺北國道馬拉松-四人驅動接力組",
+      "date": "2027-01-07",
+      "regDeadline": "",
+      "region": "北部",
+      "city": "",
+      "distances": [
+        "半馬",
+        "10K"
+      ],
+      "status": "open",
+      "statusText": "熱烈報名中",
+      "platform": "中華民國路跑協會",
+      "url": "https://www.sportsnet.org.tw/online_reg_rule.php?race_no=22270307",
+      "elevation": "",
+      "tags": [
+        "山路挑戰"
+      ]
+    },
     {
       "id": "taipei-new-year-2027",
       "name": "2027 台北渣打公益馬拉松",
@@ -9,13 +49,20 @@
       "regDeadline": "2026-12-28",
       "region": "北部",
       "city": "台北市",
-      "distances": ["全馬", "半馬", "10K"],
+      "distances": [
+        "全馬",
+        "半馬",
+        "10K"
+      ],
       "status": "soon",
       "statusText": "即將截止",
       "platform": "運動筆記",
       "url": "https://irunner.biji.co/",
       "elevation": "爬升 110m",
-      "tags": ["PB平坦賽道", "國際認證"]
+      "tags": [
+        "PB平坦賽道",
+        "國際認證"
+      ]
     },
     {
       "id": "kinmen-2027",
@@ -24,13 +71,20 @@
       "regDeadline": "2026-12-30",
       "region": "離島",
       "city": "金門縣",
-      "distances": ["全馬", "半馬", "10K"],
+      "distances": [
+        "全馬",
+        "半馬",
+        "10K"
+      ],
       "status": "open",
       "statusText": "熱烈報名中",
       "platform": "中華民國路跑協會",
       "url": "https://www.sportsnet.org.tw/",
       "elevation": "爬升 165m",
-      "tags": ["風景跑旅", "美食補給"]
+      "tags": [
+        "風景跑旅",
+        "美食補給"
+      ]
     },
     {
       "id": "kaohsiung-2027",
@@ -39,13 +93,80 @@
       "regDeadline": "2027-01-05",
       "region": "南部",
       "city": "高雄市",
-      "distances": ["全馬", "半馬", "10K"],
+      "distances": [
+        "全馬",
+        "半馬",
+        "10K"
+      ],
       "status": "open",
       "statusText": "熱烈報名中",
       "platform": "運動筆記",
       "url": "https://irunner.biji.co/",
       "elevation": "爬升 95m",
-      "tags": ["PB平坦賽道", "美食補給"]
+      "tags": [
+        "PB平坦賽道",
+        "美食補給"
+      ]
+    },
+    {
+      "id": "2027-ts-women-run-2027-02-25",
+      "name": "2027 TS WOMEN RUN",
+      "date": "2027-02-25",
+      "regDeadline": "",
+      "region": "北部",
+      "city": "",
+      "distances": [
+        "半馬",
+        "10K"
+      ],
+      "status": "closed",
+      "statusText": "已額滿/截止",
+      "platform": "中華民國路跑協會",
+      "url": "https://www.sportsnet.org.tw/online_reg_rule.php?race_no=20270411",
+      "elevation": "",
+      "tags": [
+        "風景跑旅"
+      ]
+    },
+    {
+      "id": "2027-ts-women-run-3km寵物組-2027-02-25",
+      "name": "2027 TS WOMEN RUN-3KM寵物組",
+      "date": "2027-02-25",
+      "regDeadline": "",
+      "region": "北部",
+      "city": "",
+      "distances": [
+        "半馬",
+        "10K"
+      ],
+      "status": "open",
+      "statusText": "熱烈報名中",
+      "platform": "中華民國路跑協會",
+      "url": "https://www.sportsnet.org.tw/online_reg_rule.php?race_no=21270411",
+      "elevation": "",
+      "tags": [
+        "風景跑旅"
+      ]
+    },
+    {
+      "id": "2027南山人壽臺北國道馬拉松-競速菁英馬拉松-2027-02-25",
+      "name": "2027南山人壽臺北國道馬拉松-競速菁英馬拉松",
+      "date": "2027-02-25",
+      "regDeadline": "",
+      "region": "北部",
+      "city": "",
+      "distances": [
+        "半馬",
+        "10K"
+      ],
+      "status": "open",
+      "statusText": "熱烈報名中",
+      "platform": "中華民國路跑協會",
+      "url": "https://www.sportsnet.org.tw/online_reg_rule.php?race_no=20270307",
+      "elevation": "",
+      "tags": [
+        "山路挑戰"
+      ]
     },
     {
       "id": "tainan-ancient-2027",
@@ -54,13 +175,19 @@
       "regDeadline": "2027-01-15",
       "region": "南部",
       "city": "台南市",
-      "distances": ["半馬", "10K"],
+      "distances": [
+        "半馬",
+        "10K"
+      ],
       "status": "open",
       "statusText": "熱烈報名中",
       "platform": "伊貝特報名網",
       "url": "https://bao-ming.com/",
       "elevation": "爬升 45m",
-      "tags": ["美食補給", "PB平坦賽道"]
+      "tags": [
+        "美食補給",
+        "PB平坦賽道"
+      ]
     },
     {
       "id": "wanjinshi-2027",
@@ -69,13 +196,19 @@
       "regDeadline": "2026-11-30",
       "region": "北部",
       "city": "新北市萬里區",
-      "distances": ["全馬", "10K"],
+      "distances": [
+        "全馬",
+        "10K"
+      ],
       "status": "lottery",
       "statusText": "抽籤登記制",
       "platform": "伊貝特報名網",
       "url": "https://bao-ming.com/",
       "elevation": "爬升 320m",
-      "tags": ["國際認證", "風景跑旅"]
+      "tags": [
+        "國際認證",
+        "風景跑旅"
+      ]
     },
     {
       "id": "yilan-maraton-2027",
@@ -84,13 +217,20 @@
       "regDeadline": "2027-02-28",
       "region": "東部",
       "city": "宜蘭縣",
-      "distances": ["全馬", "半馬", "10K"],
+      "distances": [
+        "全馬",
+        "半馬",
+        "10K"
+      ],
       "status": "open",
       "statusText": "熱烈報名中",
       "platform": "樂活報名網",
       "url": "https://lohasnet.tw/",
       "elevation": "爬升 60m",
-      "tags": ["PB平坦賽道", "風景跑旅"]
+      "tags": [
+        "PB平坦賽道",
+        "風景跑旅"
+      ]
     },
     {
       "id": "tianzhong-2027",
@@ -99,13 +239,21 @@
       "regDeadline": "2027-06-15",
       "region": "中部",
       "city": "彰化縣田中鎮",
-      "distances": ["全馬", "半馬", "10K"],
+      "distances": [
+        "全馬",
+        "半馬",
+        "10K"
+      ],
       "status": "lottery",
       "statusText": "需抽籤登記",
       "platform": "運動筆記",
       "url": "https://irunner.biji.co/",
       "elevation": "爬升 380m",
-      "tags": ["美食補給", "山路挑戰", "風景跑旅"]
+      "tags": [
+        "美食補給",
+        "山路挑戰",
+        "風景跑旅"
+      ]
     },
     {
       "id": "taipei-marathon-2027",
@@ -114,13 +262,19 @@
       "regDeadline": "2027-08-31",
       "region": "北部",
       "city": "台北市",
-      "distances": ["全馬", "半馬"],
+      "distances": [
+        "全馬",
+        "半馬"
+      ],
       "status": "closed",
       "statusText": "尚未開放/待簡章",
       "platform": "中華民國路跑協會",
       "url": "https://www.taipeicitymarathon.com/",
       "elevation": "爬升 120m",
-      "tags": ["PB平坦賽道", "國際認證"]
+      "tags": [
+        "PB平坦賽道",
+        "國際認證"
+      ]
     }
   ]
 }
