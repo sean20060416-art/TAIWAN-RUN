@@ -1,0 +1,25 @@
+name: Update Taiwan Marathon Races
+
+on:
+  schedule:
+    - cron: "0 22 * * *" # UTC 22:00 = 台灣時間每天 06:00
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  fetch-races:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: node scripts/update-races.mjs
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add data/races.json
+          git diff --staged --quiet || git commit -m "chore: update races.json"
+          git push
