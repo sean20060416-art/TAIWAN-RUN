@@ -157,7 +157,7 @@
       color: var(--text-muted);
     }
 
-    .sync-actions { display: flex; align-items: center; gap: 10px; }
+    .sync-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
     /* Filter Panel */
     .filter-panel {
@@ -454,7 +454,9 @@
     <div class="sync-bar">
       <span id="sync-status">初始化中...</span>
       <div class="sync-actions">
-        <button class="btn btn-outline btn-sm" onclick="syncRaces(true)">🔄 立即更新</button>
+        <button class="btn btn-outline btn-sm" id="search-btn" onclick="triggerAndSync()">🚀 立即搜尋新賽事</button>
+        <button class="btn btn-outline btn-sm" onclick="syncRaces(true)" title="只重新讀取快取/JSON">🔄 重新整理清單</button>
+        <button class="btn btn-outline btn-sm" onclick="resetToken()" title="清除或重設 GitHub Token">🔑</button>
       </div>
     </div>
 
@@ -521,17 +523,16 @@
   </main>
 
   <script>
-    /**
-     * 資料來源設定：
-     * 預設讀取 GitHub Actions 自動更新的 ./data/races.json
-     * 若你想改讀 Google Sheets 發布的 CSV，直接把網址貼到這裡即可（程式會自動偵測 JSON/CSV）
-     */
     const DATA_URL = "./data/races.json";
     const CACHE_KEY = "twrun_races_cache_v2";
     const META_KEY = "twrun_races_updated_at";
     const FAV_KEY = "twrun_favs";
 
-    // 內建備援資料（第一次開頁且尚無 data/races.json 時使用）
+    const GH_OWNER = "sean20060416-art";
+    const GH_REPO = "TAIWAN-RUN";
+    const GH_WORKFLOW = "update-races.yml";
+    const TOKEN_KEY = "twrun_gh_token";
+
     const FALLBACK_RACES = [
       {
         id: "taipei-new-year-2027",
@@ -562,104 +563,14 @@
         url: "https://www.sportsnet.org.tw/",
         elevation: "爬升 165m",
         tags: ["風景跑旅", "美食補給"]
-      },
-      {
-        id: "kaohsiung-2027",
-        name: "2027 高雄富邦馬拉松",
-        date: "2027-02-07",
-        regDeadline: "2027-01-05",
-        region: "南部",
-        city: "高雄市",
-        distances: ["全馬", "半馬", "10K"],
-        status: "open",
-        statusText: "熱烈報名中",
-        platform: "運動筆記",
-        url: "https://irunner.biji.co/",
-        elevation: "爬升 95m",
-        tags: ["PB平坦賽道", "美食補給"]
-      },
-      {
-        id: "tainan-ancient-2027",
-        name: "2027 臺南古都國際半程馬拉松",
-        date: "2027-03-07",
-        regDeadline: "2027-01-15",
-        region: "南部",
-        city: "台南市",
-        distances: ["半馬", "10K"],
-        status: "open",
-        statusText: "熱烈報名中",
-        platform: "伊貝特報名網",
-        url: "https://bao-ming.com/",
-        elevation: "爬升 45m",
-        tags: ["美食補給", "PB平坦賽道"]
-      },
-      {
-        id: "wanjinshi-2027",
-        name: "2027 新北市萬金石馬拉松",
-        date: "2027-03-21",
-        regDeadline: "2026-11-30",
-        region: "北部",
-        city: "新北市萬里區",
-        distances: ["全馬", "10K"],
-        status: "lottery",
-        statusText: "抽籤登記制",
-        platform: "伊貝特報名網",
-        url: "https://bao-ming.com/",
-        elevation: "爬升 320m",
-        tags: ["國際認證", "風景跑旅"]
-      },
-      {
-        id: "yilan-maraton-2027",
-        name: "2027 宜蘭國道/冬山河馬拉松",
-        date: "2027-04-18",
-        regDeadline: "2027-02-28",
-        region: "東部",
-        city: "宜蘭縣",
-        distances: ["全馬", "半馬", "10K"],
-        status: "open",
-        statusText: "熱烈報名中",
-        platform: "樂活報名網",
-        url: "https://lohasnet.tw/",
-        elevation: "爬升 60m",
-        tags: ["PB平坦賽道", "風景跑旅"]
-      },
-      {
-        id: "tianzhong-2027",
-        name: "2027 台灣米倉田中馬拉松",
-        date: "2027-11-14",
-        regDeadline: "2027-06-15",
-        region: "中部",
-        city: "彰化縣田中鎮",
-        distances: ["全馬", "半馬", "10K"],
-        status: "lottery",
-        statusText: "需抽籤登記",
-        platform: "運動筆記",
-        url: "https://irunner.biji.co/",
-        elevation: "爬升 380m",
-        tags: ["美食補給", "山路挑戰", "風景跑旅"]
-      },
-      {
-        id: "taipei-marathon-2027",
-        name: "2027 臺北馬拉松",
-        date: "2027-12-19",
-        regDeadline: "2027-08-31",
-        region: "北部",
-        city: "台北市",
-        distances: ["全馬", "半馬"],
-        status: "closed",
-        statusText: "尚未開放/待簡章",
-        platform: "中華民國路跑協會",
-        url: "https://www.taipeicitymarathon.com/",
-        elevation: "爬升 120m",
-        tags: ["PB平坦賽道", "國際認證"]
       }
     ];
 
     let RACES = [...FALLBACK_RACES];
     let selectedTags = new Set();
     let favorites = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
+    let countdownTimer = null;
 
-    // 輕量 CSV 解析器（支援雙引號欄位與 | 分隔多值）
     function parseCSV(text) {
       const rows = [];
       let row = [], cell = "", inQuotes = false;
@@ -696,14 +607,6 @@
     }
 
     async function syncRaces(isManual = false) {
-      if (!DATA_URL) {
-        updateStats();
-        renderRaces();
-        renderTimeline();
-        setSyncStatus("目前使用內建示範資料");
-        return;
-      }
-
       if (isManual) setSyncStatus("同步最新賽事中...");
 
       try {
@@ -741,6 +644,72 @@
       } catch (err) {
         console.warn("同步失敗，退回快取或預設資料：", err);
         setSyncStatus(`快取／示範模式（上次同步：${localStorage.getItem(META_KEY) || "無"}）`);
+      }
+    }
+
+    function resetToken() {
+      if (confirm("確定要清除目前儲存在瀏覽器的 GitHub Token 嗎？")) {
+        localStorage.removeItem(TOKEN_KEY);
+        alert("已清除，下次按「立即搜尋新賽事」時可重新輸入。");
+      }
+    }
+
+    async function triggerAndSync() {
+      let token = localStorage.getItem(TOKEN_KEY);
+      if (!token) {
+        token = prompt("請輸入你的 GitHub Fine-grained Token（只需輸入一次，只會存在這台電腦的瀏覽器裡）：");
+        if (!token || !token.trim()) return;
+        token = token.trim();
+        localStorage.setItem(TOKEN_KEY, token);
+      }
+
+      const btn = document.getElementById("search-btn");
+      if (btn) btn.disabled = true;
+      if (countdownTimer) clearInterval(countdownTimer);
+
+      setSyncStatus("正在呼叫 GitHub Actions 機器人搜尋 5 大報名網...");
+
+      try {
+        const res = await fetch(
+          `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/actions/workflows/${GH_WORKFLOW}/dispatches`,
+          {
+            method: "POST",
+            headers: {
+              "Accept": "application/vnd.github+json",
+              "Authorization": `Bearer ${token}`,
+              "X-GitHub-Api-Version": "2022-11-28",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ ref: "main" })
+          }
+        );
+
+        if (res.status === 204) {
+          let sec = 45;
+          countdownTimer = setInterval(() => {
+            sec--;
+            setSyncStatus(`機器人正在抓取最新賽事中，約 ${sec} 秒後自動刷新...`);
+            if (sec <= 0) {
+              clearInterval(countdownTimer);
+              countdownTimer = null;
+              if (btn) btn.disabled = false;
+              syncRaces(true);
+            }
+          }, 1000);
+        } else if (res.status === 401 || res.status === 403) {
+          localStorage.removeItem(TOKEN_KEY);
+          if (btn) btn.disabled = false;
+          setSyncStatus("Token 無效或權限不足，請確認已開啟 Actions: Read and write。");
+          alert("Token 驗證失敗，已清除舊紀錄，請確認權限後再試一次。");
+        } else {
+          if (btn) btn.disabled = false;
+          setSyncStatus(`觸發失敗（HTTP ${res.status}），先為你重新讀取現有資料...`);
+          syncRaces(true);
+        }
+      } catch (err) {
+        console.error(err);
+        if (btn) btn.disabled = false;
+        setSyncStatus("連線失敗，無法觸發 GitHub Actions。");
       }
     }
 
@@ -956,7 +925,6 @@
       `;
     }
 
-    // 啟動：先讀快取秒開，再自動背景同步最新資料
     (function init() {
       const cached = localStorage.getItem(CACHE_KEY);
       if (cached) {
