@@ -2,107 +2,29 @@ import fs from "node:fs/promises";
 import path from "node:path";
 
 const DATA_PATH = path.join(process.cwd(), "data", "races.json");
+const GEMINI_API_KEY = process.env.GEMINI_API_KEY || "";
 
-// 縣市與地區對照表
-const CITY_REGION_MAP = [
-  { region: "北部", cities: ["台北", "臺北", "新北", "基隆", "桃園", "新竹", "宜蘭"] },
-  { region: "中部", cities: ["苗栗", "台中", "臺中", "彰化", "南投", "雲林"] },
-  { region: "南部", cities: ["嘉義", "台南", "臺南", "高雄", "屏東"] },
-  { region: "東部", cities: ["花蓮", "台東", "臺東"] },
-  { region: "離島", cities: ["澎湖", "金門", "馬祖", "連江", "綠島", "蘭嶼", "小琉球"] }
-];
-
-function detectLocation(text) {
-  for (const group of CITY_REGION_MAP) {
-    for (const c of group.cities) {
-      if (text.includes(c)) {
-        return { region: group.region, city: `${c.replace("臺", "台")}市/縣` };
-      }
-    }
+// 1. 清理現有清單裡的明顯重複與髒標題（例如「主題路跑」、新聞長標題）
+function cleanTitle(raw) {
+  if (!raw) return "";
+  let t = raw
+    .replace(/^[，,。、\s]+/, "")
+    .replace(/將於\d{4}年\d{1,2}月.*$/, "")
+    .trim();
+  // 如果有書名號《...》，優先抽出書名號裡的正式賽事名稱
+  const bookMatch = t.match(/《([^》]{4,30})》/);
+  if (bookMatch && /(?:馬拉松|路跑|半馬|越野|挑戰賽)/.test(bookMatch[1])) {
+    t = bookMatch[1].trim();
   }
-  return { region: "北部", city: "" };
+  return t;
 }
 
-function normalizeDate(str) {
-  if (!str) return "";
-  const m = str.match(/(\d{4})[\/\-\.年](\d{1,2})[\/\-\.月](\d{1,2})/);
-  if (!m) return "";
-  const iso = `${m[1]}-${String(m[2]).padStart(2, "0")}-${String(m[3]).padStart(2, "0")}`;
-  const dt = new Date(`${iso}T00:00:00`);
-  return Number.isNaN(dt.getTime()) ? "" : iso;
-}
-
-// 智慧日期萃取：支援無標籤卡片、區間日期與雙日期自動排序
-function extractDatesSmart(snippet) {
-  const clean = snippet.replace(/\s+/g, " ");
-  let raceDate = "";
-  let regDeadline = "";
-
-  // 1. 有明確標籤時優先採用
-  const explicitRace = clean.match(
-    /(?:比賽日期|開賽日期|活動日期|競賽日期|起跑日|賽事日期|舉辦日期)[：:\s]*(\d{4}[\/\-\.年]\d{1,2}[\/\-\.月]\d{1,2})/
-  );
-  if (explicitRace) raceDate = normalizeDate(explicitRace[1]);
-
-  const explicitReg = clean.match(
-    /(?:報名截止|截止日期|繳費截止|受理至)[：:\s]*(\d{4}[\/\-\.年]\d{1,2}[\/\-\.月]\d{1,2})/
-  );
-  if (explicitReg) {
-    regDeadline = normalizeDate(explicitReg[1]);
-  } else {
-    const regRange = clean.match(
-      /(?:報名時間|報名期間|受理期間)[：:\s]*\d{4}[\/\-\.年]\d{1,2}[\/\-\.月]\d{1,2}\s*(?:~|～|-|至|到)\s*(\d{4}[\/\-\.年]\d{1,2}[\/\-\.月]\d{1,2})/
-    );
-    if (regRange) regDeadline = normalizeDate(regRange[1]);
-  }
-
-  // 2. 若卡片沒寫「比賽日期」標籤，收集卡片內所有出現的 YYYY/MM/DD 日期
-  if (!raceDate) {
-    const allMatches = [...clean.matchAll(/(\d{4}[\/\-\.年]\d{1,2}[\/\-\.月]\d{1,2})/g)];
-    const validDates = [];
-
-    for (const m of allMatches) {
-      const iso = normalizeDate(m[1]);
-      if (!iso) continue;
-      // 檢查該日期前 10 個字是否為「報名起日」
-      const prefix = clean.slice(Math.max(0, m.index - 12), m.index);
-      if (/報名(?:開始|時間|期間|起)/.test(prefix)) continue;
-      if (!validDates.includes(iso)) validDates.push(iso);
-    }
-
-    validDates.sort();
-    if (validDates.length === 1) {
-      // 只有一個獨立日期，且不是「報名截止：」後面那個，就當成開賽日
-      if (validDates[0] !== regDeadline) {
-        raceDate = validDates[0];
-      }
-    } else if (validDates.length >= 2) {
-      // 有兩個以上日期時，通常較晚的是開賽日、較早的是報名截止日
-      raceDate = validDates[validDates.length - 1];
-      if (!regDeadline) regDeadline = validDates[0];
-    }
-  }
-
-  // 防呆：截止日不可晚於比賽日
-  if (raceDate && regDeadline && regDeadline > raceDate) {
-    regDeadline = "";
-  }
-
-  return { date: raceDate, regDeadline };
-}
-
-function detectDistances(text) {
-  const dists = [];
-  if (/全馬|42\.195|42K/i.test(text)) dists.push("全馬");
-  if (/半馬|21\.0975|21K/i.test(text)) dists.push("半馬");
-  if (/10K|10公里/i.test(text)) dists.push("10K");
-  return dists.length > 0 ? dists : ["全馬", "半馬"];
-}
-
-function isValidRaceName(name) {
-  if (!name || name.length < 4 || name.length > 45) return false;
-  const blacklist = ["訓練營", "線上跑", "接駁車", "成績查詢", "活動回顧", "講座", "體驗營", "志工招募", "住宿"];
-  return !blacklist.some((kw) => name.includes(kw));
+function isNoiseTitle(name) {
+  const exactBlock = ["主題路跑", "路跑賽", "馬拉松", "半程馬拉松", "公益路跑", "城市路跑"];
+  if (exactBlock.includes(name)) return true;
+  if (name.length < 4 || name.length > 32) return true;
+  const badWords = ["訓練營", "線上跑", "接駁車", "成績查詢", "活動回顧", "講座", "體驗營", "超萌物資"];
+  return badWords.some((w) => name.includes(w));
 }
 
 function stripHtml(html) {
@@ -113,6 +35,105 @@ function stripHtml(html) {
     .replace(/&nbsp;/g, " ")
     .replace(/\s+/g, " ")
     .trim();
+}
+
+// 2. 使用 Gemini AI 結構化擷取乾淨賽事資料
+async function extractWithAI(pageText, platformName, sourceUrl) {
+  if (!GEMINI_API_KEY) return null;
+
+  const todayIso = new Date().toISOString().slice(0, 10);
+  const prompt = `
+你是台灣路跑賽事資料整理專家。請從以下「${platformName}」網頁文字中，萃取出所有「舉辦日期在 ${todayIso} 之後」的實體路跑／馬拉松賽事。
+
+嚴格規則：
+1. name（賽事正式名稱）：必須是乾淨、完整的官方活動名稱（例如「2027 ZEPRO RUN 全國半程馬拉松－桃園場」或「漫步彩虹雲端路跑」）。絕對禁止包含新聞行銷副標（如「夢幻登場」「超萌物資」「將於2027年4月」），也禁止太籠統的詞（如「主題路跑」），不要切掉英文品牌前綴。
+2. date（比賽開賽日）：格式 YYYY-MM-DD。必須是實際起跑日，絕對不能把「報名截止日」或「報名開始日」填進 date。不確定開賽日就捨棄該筆。
+3. regDeadline（報名截止日）：格式 YYYY-MM-DD，若文中沒寫清楚或晚於 date 就填 ""。
+4. city：寫精準縣市（例如「台北市」「新北市」「桃園市」「台中市」「宜蘭縣」），不要寫「市/縣」。
+5. region：只能填「北部」「中部」「南部」「東部」「離島」其中之一。
+6. distances：從「全馬」「半馬」「10K」中選出該賽事有包含的組別陣列。
+7. 同一場比賽只保留一筆，不要重複輸出。
+
+網頁內容：
+${pageText.slice(0, 24000)}
+`;
+
+  try {
+    const res = await fetch(
+      `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${GEMINI_API_KEY}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: {
+            temperature: 0.1,
+            responseMimeType: "application/json",
+            responseSchema: {
+              type: "ARRAY",
+              items: {
+                type: "OBJECT",
+                properties: {
+                  name: { type: "STRING" },
+                  date: { type: "STRING" },
+                  regDeadline: { type: "STRING" },
+                  region: { type: "STRING" },
+                  city: { type: "STRING" },
+                  distances: { type: "ARRAY", items: { type: "STRING" } },
+                  status: { type: "STRING" }
+                },
+                required: ["name", "date", "regDeadline", "region", "city", "distances", "status"]
+              }
+            }
+          }
+        }),
+        signal: AbortSignal.timeout(30000)
+      }
+    );
+
+    if (!res.ok) {
+      console.warn(`[AI-${platformName}] API 回應錯誤 HTTP ${res.status}`);
+      return null;
+    }
+
+    const data = await res.json();
+    const jsonText = data.candidates?.[0]?.content?.parts?.[0]?.text || "[]";
+    const items = JSON.parse(jsonText);
+
+    return items
+      .map((it) => {
+        const name = cleanTitle(it.name);
+        if (isNoiseTitle(name)) return null;
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(it.date) || it.date < todayIso) return null;
+
+        let regDeadline = /^\d{4}-\d{2}-\d{2}$/.test(it.regDeadline) ? it.regDeadline : "";
+        if (regDeadline && regDeadline > it.date) regDeadline = "";
+
+        const validRegions = ["北部", "中部", "南部", "東部", "離島"];
+        const region = validRegions.includes(it.region) ? it.region : "北部";
+        const isClosed = it.status === "closed";
+
+        return {
+          id: `${platformName}-${it.date}-${name.replace(/[^\w\u4e00-\u9fff]/g, "").slice(0, 18)}`,
+          name,
+          date: it.date,
+          regDeadline,
+          region,
+          city: (it.city || "").replace("臺", "台"),
+          distances: Array.isArray(it.distances) && it.distances.length ? it.distances : ["全馬", "半馬"],
+          status: isClosed ? "closed" : "open",
+          statusText: isClosed ? "已額滿/截止" : "熱烈報名中",
+          platform: platformName,
+          url: sourceUrl,
+          elevation: "",
+          tags: []
+        };
+      })
+      .filter(Boolean);
+  } catch (err) {
+    console.warn(`[AI-${platformName}] 解析失敗：${err.message}`);
+    return null;
+  }
 }
 
 async function fetchPlatform(url, platformName) {
@@ -128,47 +149,18 @@ async function fetchPlatform(url, platformName) {
     const html = await res.text();
     const text = stripHtml(html);
 
-    const results = [];
-    // 放寬賽事名稱關鍵字（涵蓋馬拉松、半馬、路跑、越野、挑戰賽、環湖賽）
-    const pattern = /([^\s<>]{2,34}(?:馬拉松|半程馬拉松|半馬|路跑賽?|越野賽|挑戰賽|環湖賽)[^\s<>]{0,10})/g;
-    let match;
-    const todayIso = new Date().toISOString().slice(0, 10);
-
-    while ((match = pattern.exec(text)) !== null) {
-      const name = match[1].replace(/^[【\[\(（]|[】\]\)）]$/g, "").trim();
-      if (!isValidRaceName(name)) continue;
-
-      const start = Math.max(0, match.index - 60);
-      const end = Math.min(text.length, match.index + name.length + 180);
-      const snippet = text.slice(start, end);
-
-      const { date, regDeadline } = extractDatesSmart(snippet);
-      if (!date || date < todayIso) continue;
-
-      const { region, city } = detectLocation(`${name} ${snippet}`);
-      const distances = detectDistances(snippet);
-      const isClosed = /額滿|已截止|報名結束/.test(snippet);
-
-      results.push({
-        id: `${platformName}-${date}-${name.replace(/[^\w\u4e00-\u9fff]/g, "").slice(0, 18)}`,
-        name,
-        date,
-        regDeadline,
-        region,
-        city,
-        distances,
-        status: isClosed ? "closed" : "open",
-        statusText: isClosed ? "已額滿/截止" : "開放報名/查詢中",
-        platform: platformName,
-        url,
-        elevation: "",
-        tags: []
-      });
+    if (GEMINI_API_KEY) {
+      const aiResults = await extractWithAI(text, platformName, url);
+      if (aiResults) {
+        console.log(`[AI-${platformName}] 精準萃取 ${aiResults.length} 場賽事`);
+        return aiResults;
+      }
     }
-    console.log(`[${platformName}] 成功解析 ${results.length} 場未來賽事`);
-    return results;
+
+    console.log(`[${platformName}] 未設定 GEMINI_API_KEY 或 AI 略過，保留現有資料`);
+    return [];
   } catch (err) {
-    console.warn(`[${platformName}] 抓取失敗 (${url})：${err.message}`);
+    console.warn(`[${platformName}] 抓取失敗：${err.message}`);
     return [];
   }
 }
@@ -183,40 +175,48 @@ async function main() {
   }
 
   const existingList = Array.isArray(existing.races) ? existing.races : [];
-  const mapById = new Map();
-  const existingNames = new Set();
+  const mapByKey = new Map();
 
+  // 先清洗現有清單裡的舊髒資料（不影響 locked: true 的手動確認賽事）
   for (const r of existingList) {
-    mapById.set(r.id, r);
-    existingNames.add(r.name.replace(/\s+/g, ""));
+    if (r.locked) {
+      mapByKey.set(`${r.date}-${r.name.replace(/\s+/g, "")}`, r);
+      continue;
+    }
+    const cleanedName = cleanTitle(r.name);
+    if (isNoiseTitle(cleanedName)) continue;
+
+    const fixed = {
+      ...r,
+      name: cleanedName,
+      city: (r.city || "").replace("/縣", "")
+    };
+    const key = `${fixed.date}-${cleanedName.replace(/\s+/g, "")}`;
+    if (!mapByKey.has(key)) {
+      mapByKey.set(key, fixed);
+    }
   }
 
-  // 擴充為各大平台「完整賽程列表頁」
   const sources = [
     { url: "https://irunner.biji.co/track", name: "運動筆記" },
-    { url: "https://irunner.biji.co/", name: "運動筆記" },
     { url: "https://www.sportsnet.org.tw/schedule.php?schedule_year=2027", name: "中華民國路跑協會" },
-    { url: "https://www.sportsnet.org.tw/schedule.php", name: "中華民國路跑協會" },
     { url: "https://bao-ming.com/eb/index", name: "伊貝特報名網" },
     { url: "https://lohasnet.tw/", name: "樂活報名網" },
-    { url: "https://www.ctrun.com.tw/Activity", name: "全統運動報名網" },
-    { url: "https://www.ibodygo.com.tw/", name: "筆記報名/iBodyGo" }
+    { url: "https://www.ctrun.com.tw/Activity", name: "全統運動報名網" }
   ];
 
   let added = 0;
   for (const src of sources) {
     const fetched = await fetchPlatform(src.url, src.name);
     for (const item of fetched) {
-      const normName = item.name.replace(/\s+/g, "");
-      if (existingNames.has(normName)) continue;
-
-      existingNames.add(normName);
-      mapById.set(item.id, item);
+      const key = `${item.date}-${item.name.replace(/\s+/g, "")}`;
+      if (mapByKey.has(key)) continue;
+      mapByKey.set(key, item);
       added++;
     }
   }
 
-  const mergedRaces = Array.from(mapById.values()).sort((a, b) =>
+  const mergedRaces = Array.from(mapByKey.values()).sort((a, b) =>
     (a.date || "").localeCompare(b.date || "")
   );
 
@@ -229,7 +229,7 @@ async function main() {
   await fs.mkdir(path.dirname(DATA_PATH), { recursive: true });
   await fs.writeFile(DATA_PATH, JSON.stringify(output, null, 2), "utf-8");
 
-  console.log(`✅ 更新完成！原有 ${existingList.length} 場，新增 ${added} 場，總計 ${mergedRaces.length} 場。`);
+  console.log(`✅ AI 清洗與更新完成！新增 ${added} 場，目前總計 ${mergedRaces.length} 場乾淨賽事。`);
 }
 
 main();
