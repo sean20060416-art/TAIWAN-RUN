@@ -1,0 +1,36 @@
+{
+  "updatedAt": "2026-12-22T00:00:00.000Z",
+  "count": 2,
+  "races": [
+    {
+      "id": "taipei-new-year-2027",
+      "name": "2027 台北渣打公益馬拉松",
+      "date": "2027-01-10",
+      "regDeadline": "2026-12-28",
+      "region": "北部",
+      "city": "台北市",
+      "distances": ["全馬", "半馬", "10K"],
+      "status": "soon",
+      "statusText": "即將截止",
+      "platform": "運動筆記",
+      "url": "https://irunner.biji.co/",
+      "elevation": "爬升 110m",
+      "tags": ["PB平坦賽道", "國際認證"]
+    },
+    {
+      "id": "kinmen-2027",
+      "name": "2027 金門馬拉松",
+      "date": "2027-01-24",
+      "regDeadline": "2026-12-30",
+      "region": "離島",
+      "city": "金門縣",
+      "distances": ["全馬", "半馬", "10K"],
+      "status": "open",
+      "statusText": "熱烈報名中",
+      "platform": "中華民國路跑協會",
+      "url": "https://www.sportsnet.org.tw/",
+      "elevation": "爬升 165m",
+      "tags": ["風景跑旅", "美食補給"]
+    }
+  ]
+}
