@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-22T09:26:33.281Z",
-  "count": 18,
+  "updatedAt": "2026-12-22T09:33:31.542Z",
+  "count": 29,
   "races": [
     {
       "id": "taipei-sc-marathon-2027",
@@ -152,6 +152,24 @@
       ]
     },
     {
+      "id": "全統運動報名網-2027-03-07-台中都會國際半程馬拉松",
+      "name": "台中都會國際半程馬拉松",
+      "date": "2027-03-07",
+      "regDeadline": "2027-01-03",
+      "region": "北部",
+      "city": "新北市/縣",
+      "distances": [
+        "半馬",
+        "10K"
+      ],
+      "status": "open",
+      "statusText": "開放報名/查詢中",
+      "platform": "全統運動報名網",
+      "url": "https://www.ctrun.com.tw/Activity",
+      "elevation": "",
+      "tags": []
+    },
+    {
       "id": "hualien-wave-half-2027",
       "name": "2027 花蓮太平洋浪花半程馬拉松",
       "date": "2027-03-13",
@@ -215,6 +233,24 @@
       ]
     },
     {
+      "id": "全統運動報名網-2027-03-21-硬地超級馬拉松",
+      "name": "硬地超級馬拉松",
+      "date": "2027-03-21",
+      "regDeadline": "2027-03-14",
+      "region": "中部",
+      "city": "台中市/縣",
+      "distances": [
+        "全馬",
+        "半馬"
+      ],
+      "status": "closed",
+      "statusText": "已額滿/截止",
+      "platform": "全統運動報名網",
+      "url": "https://www.ctrun.com.tw/Activity",
+      "elevation": "",
+      "tags": []
+    },
+    {
       "id": "ts-women-run-2027",
       "name": "2027 TS WOMEN RUN 台北女子路跑",
       "date": "2027-04-11",
@@ -233,6 +269,167 @@
       "tags": [
         "PB平坦賽道"
       ]
+    },
+    {
+      "id": "全統運動報名網-2027-04-11-RUN全國半程馬拉松",
+      "name": "RUN全國半程馬拉松",
+      "date": "2027-04-11",
+      "regDeadline": "2027-03-21",
+      "region": "北部",
+      "city": "桃園市/縣",
+      "distances": [
+        "半馬",
+        "10K"
+      ],
+      "status": "open",
+      "statusText": "開放報名/查詢中",
+      "platform": "全統運動報名網",
+      "url": "https://www.ctrun.com.tw/Activity",
+      "elevation": "",
+      "tags": []
+    },
+    {
+      "id": "全統運動報名網-2027-04-11-新北都會國際半程馬拉松",
+      "name": "新北都會國際半程馬拉松",
+      "date": "2027-04-11",
+      "regDeadline": "2027-01-03",
+      "region": "北部",
+      "city": "新北市/縣",
+      "distances": [
+        "半馬",
+        "10K"
+      ],
+      "status": "open",
+      "statusText": "開放報名/查詢中",
+      "platform": "全統運動報名網",
+      "url": "https://www.ctrun.com.tw/Activity",
+      "elevation": "",
+      "tags": []
+    },
+    {
+      "id": "全統運動報名網-2027-04-18-三麗鷗超人氣明星大耳狗喜拿25週年漫",
+      "name": "三麗鷗超人氣明星「大耳狗喜拿」25週年！《漫步彩虹雲端路跑》夢幻登場，超萌物資",
+      "date": "2027-04-18",
+      "regDeadline": "2026-12-04",
+      "region": "北部",
+      "city": "台北市/縣",
+      "distances": [
+        "半馬",
+        "10K"
+      ],
+      "status": "open",
+      "statusText": "開放報名/查詢中",
+      "platform": "全統運動報名網",
+      "url": "https://www.ctrun.com.tw/Activity",
+      "elevation": "",
+      "tags": []
+    },
+    {
+      "id": "全統運動報名網-2027-04-18-主題路跑",
+      "name": "主題路跑",
+      "date": "2027-04-18",
+      "regDeadline": "2026-12-04",
+      "region": "北部",
+      "city": "新北市/縣",
+      "distances": [
+        "全馬",
+        "半馬"
+      ],
+      "status": "open",
+      "statusText": "開放報名/查詢中",
+      "platform": "全統運動報名網",
+      "url": "https://www.ctrun.com.tw/Activity",
+      "elevation": "",
+      "tags": []
+    },
+    {
+      "id": "全統運動報名網-2027-04-18-漫步彩虹雲端路跑將於2027年4月",
+      "name": "，《漫步彩虹雲端路跑》將於2027年4月",
+      "date": "2027-04-18",
+      "regDeadline": "",
+      "region": "北部",
+      "city": "新北市/縣",
+      "distances": [
+        "全馬",
+        "半馬"
+      ],
+      "status": "open",
+      "statusText": "開放報名/查詢中",
+      "platform": "全統運動報名網",
+      "url": "https://www.ctrun.com.tw/Activity",
+      "elevation": "",
+      "tags": []
+    },
+    {
+      "id": "全統運動報名網-2027-04-25-跑癮症候群路跑活動",
+      "name": "跑癮症候群路跑活動",
+      "date": "2027-04-25",
+      "regDeadline": "2027-03-06",
+      "region": "北部",
+      "city": "新北市/縣",
+      "distances": [
+        "半馬",
+        "10K"
+      ],
+      "status": "open",
+      "statusText": "開放報名/查詢中",
+      "platform": "全統運動報名網",
+      "url": "https://www.ctrun.com.tw/Activity",
+      "elevation": "",
+      "tags": []
+    },
+    {
+      "id": "全統運動報名網-2027-04-25-全國半程馬拉松",
+      "name": "全國半程馬拉松",
+      "date": "2027-04-25",
+      "regDeadline": "2027-03-06",
+      "region": "北部",
+      "city": "新北市/縣",
+      "distances": [
+        "半馬",
+        "10K"
+      ],
+      "status": "open",
+      "statusText": "開放報名/查詢中",
+      "platform": "全統運動報名網",
+      "url": "https://www.ctrun.com.tw/Activity",
+      "elevation": "",
+      "tags": []
+    },
+    {
+      "id": "全統運動報名網-2027-04-25-八福公益路跑",
+      "name": "八福公益路跑",
+      "date": "2027-04-25",
+      "regDeadline": "2027-03-06",
+      "region": "北部",
+      "city": "新北市/縣",
+      "distances": [
+        "半馬",
+        "10K"
+      ],
+      "status": "open",
+      "statusText": "開放報名/查詢中",
+      "platform": "全統運動報名網",
+      "url": "https://www.ctrun.com.tw/Activity",
+      "elevation": "",
+      "tags": []
+    },
+    {
+      "id": "全統運動報名網-2027-05-02-大耳狗漫步彩虹雲端路跑",
+      "name": "大耳狗漫步彩虹雲端路跑",
+      "date": "2027-05-02",
+      "regDeadline": "2027-04-18",
+      "region": "北部",
+      "city": "新北市/縣",
+      "distances": [
+        "半馬"
+      ],
+      "status": "open",
+      "statusText": "開放報名/查詢中",
+      "platform": "全統運動報名網",
+      "url": "https://www.ctrun.com.tw/Activity",
+      "elevation": "",
+      "tags": []
     },
     {
       "id": "yilan-dongshan-2027",
