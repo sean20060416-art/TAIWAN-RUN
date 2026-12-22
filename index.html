@@ -38,7 +38,6 @@
       -webkit-font-smoothing: antialiased;
     }
 
-    /* Header */
     header {
       background: linear-gradient(135deg, #0052cc 0%, #0077ff 60%, #38bdf8 100%);
       color: #fff;
@@ -76,7 +75,6 @@
 
     .hero-sub { font-size: 0.96rem; opacity: 0.92; max-width: 640px; }
 
-    /* Tabs */
     .tabs {
       display: flex;
       gap: 8px;
@@ -115,7 +113,6 @@
       border-radius: 999px;
     }
 
-    /* Highlight Bar */
     .highlight-bar {
       margin-top: -24px;
       margin-bottom: 20px;
@@ -145,7 +142,6 @@
       text-overflow: ellipsis;
     }
 
-    /* Sync Bar */
     .sync-bar {
       display: flex;
       justify-content: space-between;
@@ -159,7 +155,6 @@
 
     .sync-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
-    /* Filter Panel */
     .filter-panel {
       background: var(--surface);
       border-radius: var(--radius);
@@ -225,7 +220,6 @@
       text-decoration: underline;
     }
 
-    /* Race Cards Grid */
     .race-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
@@ -355,7 +349,6 @@
     .btn-outline:hover { background: #f8fafc; border-color: #cbd5e1; }
     .btn-disabled { background: var(--gray-bg); color: #94a3b8; }
 
-    /* Timeline View */
     .timeline-container {
       background: var(--surface);
       border-radius: var(--radius);
@@ -431,7 +424,6 @@
   </header>
 
   <main class="container" style="padding: 0 20px;">
-    <!-- Highlight Stats -->
     <section class="highlight-bar">
       <div class="stat-card">
         <span class="stat-label">目前收錄賽事</span>
@@ -450,17 +442,14 @@
       </div>
     </section>
 
-    <!-- Sync Status Bar -->
     <div class="sync-bar">
       <span id="sync-status">初始化中...</span>
       <div class="sync-actions">
-        <button class="btn btn-outline btn-sm" id="search-btn" onclick="triggerAndSync()">🚀 立即搜尋新賽事</button>
-        <button class="btn btn-outline btn-sm" onclick="syncRaces(true)" title="只重新讀取快取/JSON">🔄 重新整理清單</button>
-        <button class="btn btn-outline btn-sm" onclick="resetToken()" title="清除或重設 GitHub Token">🔑</button>
+        <button class="btn btn-outline btn-sm" id="search-btn" onclick="triggerAndSync()">🔄 立即更新賽事</button>
+        <button class="btn btn-outline btn-sm" onclick="syncRaces(true)" title="只重新讀取快取/JSON">重新整理清單</button>
       </div>
     </div>
 
-    <!-- All Races View -->
     <div id="view-all">
       <section class="filter-panel">
         <div class="filter-grid">
@@ -516,7 +505,6 @@
       <section class="race-grid" id="race-grid"></section>
     </div>
 
-    <!-- Favorites Timeline View -->
     <div id="view-fav" class="hidden">
       <section class="timeline-container" id="timeline-container"></section>
     </div>
@@ -527,11 +515,7 @@
     const CACHE_KEY = "twrun_races_cache_v2";
     const META_KEY = "twrun_races_updated_at";
     const FAV_KEY = "twrun_favs";
-
-    const GH_OWNER = "sean20060416-art";
-    const GH_REPO = "TAIWAN-RUN";
-    const GH_WORKFLOW = "update-races.yml";
-    const TOKEN_KEY = "twrun_gh_token";
+    const WORKER_URL = "https://tw-run-trigger.sean20060416.workers.dev";
 
     const FALLBACK_RACES = [
       {
@@ -548,21 +532,6 @@
         url: "https://irunner.biji.co/",
         elevation: "爬升 110m",
         tags: ["PB平坦賽道", "國際認證"]
-      },
-      {
-        id: "kinmen-2027",
-        name: "2027 金門馬拉松",
-        date: "2027-01-24",
-        regDeadline: "2026-12-30",
-        region: "離島",
-        city: "金門縣",
-        distances: ["全馬", "半馬", "10K"],
-        status: "open",
-        statusText: "熱烈報名中",
-        platform: "中華民國路跑協會",
-        url: "https://www.sportsnet.org.tw/",
-        elevation: "爬升 165m",
-        tags: ["風景跑旅", "美食補給"]
       }
     ];
 
@@ -647,48 +616,22 @@
       }
     }
 
-    function resetToken() {
-      if (confirm("確定要清除目前儲存在瀏覽器的 GitHub Token 嗎？")) {
-        localStorage.removeItem(TOKEN_KEY);
-        alert("已清除，下次按「立即搜尋新賽事」時可重新輸入。");
-      }
-    }
-
     async function triggerAndSync() {
-      let token = localStorage.getItem(TOKEN_KEY);
-      if (!token) {
-        token = prompt("請輸入你的 GitHub Fine-grained Token（只需輸入一次，只會存在這台電腦的瀏覽器裡）：");
-        if (!token || !token.trim()) return;
-        token = token.trim();
-        localStorage.setItem(TOKEN_KEY, token);
-      }
-
       const btn = document.getElementById("search-btn");
       if (btn) btn.disabled = true;
       if (countdownTimer) clearInterval(countdownTimer);
 
-      setSyncStatus("正在呼叫 GitHub Actions 機器人搜尋 5 大報名網...");
+      setSyncStatus("正在連線雲端爬蟲搜尋最新賽事...");
 
       try {
-        const res = await fetch(
-          `https://api.github.com/repos/${GH_OWNER}/${GH_REPO}/actions/workflows/${GH_WORKFLOW}/dispatches`,
-          {
-            method: "POST",
-            headers: {
-              "Accept": "application/vnd.github+json",
-              "Authorization": `Bearer ${token}`,
-              "X-GitHub-Api-Version": "2022-11-28",
-              "Content-Type": "application/json"
-            },
-            body: JSON.stringify({ ref: "main" })
-          }
-        );
+        const res = await fetch(WORKER_URL, { method: "POST" });
+        const data = await res.json();
 
-        if (res.status === 204) {
+        if (data.status === "triggered" || data.status === "running") {
           let sec = 45;
           countdownTimer = setInterval(() => {
             sec--;
-            setSyncStatus(`機器人正在抓取最新賽事中，約 ${sec} 秒後自動刷新...`);
+            setSyncStatus(`雲端機器人正在搜尋各大報名網，約 ${sec} 秒後自動刷新...`);
             if (sec <= 0) {
               clearInterval(countdownTimer);
               countdownTimer = null;
@@ -696,20 +639,18 @@
               syncRaces(true);
             }
           }, 1000);
-        } else if (res.status === 401 || res.status === 403) {
-          localStorage.removeItem(TOKEN_KEY);
+        } else if (data.status === "cooldown") {
+          await syncRaces(true);
           if (btn) btn.disabled = false;
-          setSyncStatus("Token 無效或權限不足，請確認已開啟 Actions: Read and write。");
-          alert("Token 驗證失敗，已清除舊紀錄，請確認權限後再試一次。");
+          setSyncStatus(`已是最新資料（約 ${Math.max(1, 10 - data.waitMin)} 分鐘前剛更新過）`);
         } else {
           if (btn) btn.disabled = false;
-          setSyncStatus(`觸發失敗（HTTP ${res.status}），先為你重新讀取現有資料...`);
-          syncRaces(true);
+          await syncRaces(true);
         }
       } catch (err) {
         console.error(err);
         if (btn) btn.disabled = false;
-        setSyncStatus("連線失敗，無法觸發 GitHub Actions。");
+        await syncRaces(true);
       }
     }
 
