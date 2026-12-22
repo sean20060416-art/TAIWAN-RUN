@@ -2,24 +2,39 @@ name: Update Taiwan Marathon Races
 
 on:
   schedule:
-    - cron: "0 22 * * *" # UTC 22:00 = 台灣時間每天 06:00
+    # 每天台灣時間早上 08:00 自動執行（UTC 00:00）
+    - cron: '0 0 * * *'
   workflow_dispatch:
 
 permissions:
   contents: write
 
 jobs:
-  fetch-races:
+  update-races:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
-          node-version: "20"
-      - run: node scripts/update-races.mjs
-      - run: |
+          node-version: '20'
+
+      - name: Run race crawler with AI extraction
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: node scripts/update-races.mjs
+
+      - name: Commit and push updated races.json
+        run: |
           git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add data/races.json
-          git diff --staged --quiet || git commit -m "chore: update races.json"
-          git push
+          if git diff --cached --quiet; then
+            echo "資料沒有變動，略過 commit。"
+          else
+            git commit -m "chore: auto update marathon races data"
+            git push
+          fi
