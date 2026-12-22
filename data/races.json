@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-22T09:33:31.542Z",
-  "count": 29,
+  "updatedAt": "2026-12-22T09:46:35.021Z",
+  "count": 27,
   "races": [
     {
       "id": "taipei-sc-marathon-2027",
@@ -157,7 +157,7 @@
       "date": "2027-03-07",
       "regDeadline": "2027-01-03",
       "region": "北部",
-      "city": "新北市/縣",
+      "city": "新北市",
       "distances": [
         "半馬",
         "10K"
@@ -238,7 +238,7 @@
       "date": "2027-03-21",
       "regDeadline": "2027-03-14",
       "region": "中部",
-      "city": "台中市/縣",
+      "city": "台中市",
       "distances": [
         "全馬",
         "半馬"
@@ -276,7 +276,7 @@
       "date": "2027-04-11",
       "regDeadline": "2027-03-21",
       "region": "北部",
-      "city": "桃園市/縣",
+      "city": "桃園市",
       "distances": [
         "半馬",
         "10K"
@@ -294,7 +294,7 @@
       "date": "2027-04-11",
       "regDeadline": "2027-01-03",
       "region": "北部",
-      "city": "新北市/縣",
+      "city": "新北市",
       "distances": [
         "半馬",
         "10K"
@@ -308,50 +308,14 @@
     },
     {
       "id": "全統運動報名網-2027-04-18-三麗鷗超人氣明星大耳狗喜拿25週年漫",
-      "name": "三麗鷗超人氣明星「大耳狗喜拿」25週年！《漫步彩虹雲端路跑》夢幻登場，超萌物資",
+      "name": "漫步彩虹雲端路跑",
       "date": "2027-04-18",
       "regDeadline": "2026-12-04",
       "region": "北部",
-      "city": "台北市/縣",
+      "city": "台北市",
       "distances": [
         "半馬",
         "10K"
-      ],
-      "status": "open",
-      "statusText": "開放報名/查詢中",
-      "platform": "全統運動報名網",
-      "url": "https://www.ctrun.com.tw/Activity",
-      "elevation": "",
-      "tags": []
-    },
-    {
-      "id": "全統運動報名網-2027-04-18-主題路跑",
-      "name": "主題路跑",
-      "date": "2027-04-18",
-      "regDeadline": "2026-12-04",
-      "region": "北部",
-      "city": "新北市/縣",
-      "distances": [
-        "全馬",
-        "半馬"
-      ],
-      "status": "open",
-      "statusText": "開放報名/查詢中",
-      "platform": "全統運動報名網",
-      "url": "https://www.ctrun.com.tw/Activity",
-      "elevation": "",
-      "tags": []
-    },
-    {
-      "id": "全統運動報名網-2027-04-18-漫步彩虹雲端路跑將於2027年4月",
-      "name": "，《漫步彩虹雲端路跑》將於2027年4月",
-      "date": "2027-04-18",
-      "regDeadline": "",
-      "region": "北部",
-      "city": "新北市/縣",
-      "distances": [
-        "全馬",
-        "半馬"
       ],
       "status": "open",
       "statusText": "開放報名/查詢中",
@@ -366,7 +330,7 @@
       "date": "2027-04-25",
       "regDeadline": "2027-03-06",
       "region": "北部",
-      "city": "新北市/縣",
+      "city": "新北市",
       "distances": [
         "半馬",
         "10K"
@@ -384,7 +348,7 @@
       "date": "2027-04-25",
       "regDeadline": "2027-03-06",
       "region": "北部",
-      "city": "新北市/縣",
+      "city": "新北市",
       "distances": [
         "半馬",
         "10K"
@@ -402,7 +366,7 @@
       "date": "2027-04-25",
       "regDeadline": "2027-03-06",
       "region": "北部",
-      "city": "新北市/縣",
+      "city": "新北市",
       "distances": [
         "半馬",
         "10K"
@@ -420,7 +384,7 @@
       "date": "2027-05-02",
       "regDeadline": "2027-04-18",
       "region": "北部",
-      "city": "新北市/縣",
+      "city": "新北市",
       "distances": [
         "半馬"
       ],
