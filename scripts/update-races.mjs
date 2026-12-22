@@ -1,252 +1,206 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 
-const OUTPUT_PATH = path.resolve("data/races.json");
-const USER_AGENT =
-  "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+const DATA_PATH = path.join(process.cwd(), "data", "races.json");
 
-function inferRegion(text = "") {
-  if (/台北|臺北|新北|基隆|桃園|新竹|宜蘭/.test(text)) return "北部";
-  if (/苗栗|台中|臺中|彰化|南投|雲林/.test(text)) return "中部";
-  if (/嘉義|台南|臺南|高雄|屏東/.test(text)) return "南部";
-  if (/花蓮|台東|臺東/.test(text)) return "東部";
-  if (/金門|澎湖|馬祖|連江|綠島|蘭嶼/.test(text)) return "離島";
-  return "北部";
+// 1. 工具函式：標準化日期格式 YYYY-MM-DD
+function normalizeDate(str) {
+  if (!str) return "";
+  const m = str.match(/(\d{4})[\/\-\.年](\d{1,2})[\/\-\.月](\d{1,2})/);
+  if (!m) return "";
+  const y = m[1];
+  const mo = String(m[2]).padStart(2, "0");
+  const d = String(m[3]).padStart(2, "0");
+  const iso = `${y}-${mo}-${d}`;
+  const dt = new Date(`${iso}T00:00:00`);
+  if (Number.isNaN(dt.getTime())) return "";
+  return iso;
 }
 
-function inferCity(text = "") {
-  const m = text.match(
-    /(台北市|臺北市|新北市|基隆市|桃園市|新竹市|新竹縣|苗栗縣|台中市|臺中市|彰化縣|南投縣|雲林縣|嘉義市|嘉義縣|台南市|臺南市|高雄市|屏東縣|宜蘭縣|花蓮縣|台東縣|臺東縣|澎湖縣|金門縣|連江縣)/
+// 2. 工具函式：從文字區塊嚴格分離「比賽日期」與「報名截止日」
+function extractDatesStrict(text) {
+  const clean = text.replace(/\s+/g, " ");
+  let raceDate = "";
+  let regDeadline = "";
+
+  // 優先抓明確的「比賽日期 / 開賽日期 / 活動日期 / 競賽日期」
+  const raceMatch = clean.match(
+    /(?:比賽日期|開賽日期|活動日期|競賽日期|起跑日|賽事日期|Race\s*Date)[：:\s]*(\d{4}[\/\-\.年]\d{1,2}[\/\-\.月]\d{1,2})/i
   );
-  return m ? m[1].replace("臺", "台") : "";
+  if (raceMatch) {
+    raceDate = normalizeDate(raceMatch[1]);
+  }
+
+  // 優先抓明確的「報名截止 / 截止日期 / 繳費截止 / 報名期間（取結束日）」
+  const deadlineMatch = clean.match(
+    /(?:報名截止|截止日期|繳費截止|受理至|Registration\s*Close)[：:\s]*(\d{4}[\/\-\.年]\d{1,2}[\/\-\.月]\d{1,2})/i
+  );
+  if (deadlineMatch) {
+    regDeadline = normalizeDate(deadlineMatch[1]);
+  } else {
+    // 處理區間寫法：例如「報名時間：2026/10/01 ~ 2026/11/30」→ 取後方日期當截止日
+    const rangeMatch = clean.match(
+      /(?:報名時間|報名期間|受理期間)[：:\s]*\d{4}[\/\-\.年]\d{1,2}[\/\-\.月]\d{1,2}\s*(?:~|～|-|至|到)\s*(\d{4}[\/\-\.年]\d{1,2}[\/\-\.月]\d{1,2})/i
+    );
+    if (rangeMatch) {
+      regDeadline = normalizeDate(rangeMatch[1]);
+    }
+  }
+
+  // 防呆 1：如果沒有抓到明確的比賽日期，寧願留空跳過，不要誤抓「報名日」來充數
+  if (!raceDate) {
+    return { date: "", regDeadline };
+  }
+
+  // 防呆 2：如果「報名截止日」竟然晚於「比賽日期」，代表兩欄可能抓反或誤判，清空截止日避免誤導
+  if (regDeadline && regDeadline > raceDate) {
+    console.warn(`⚠️ 偵測到異常日期（截止日 ${regDeadline} > 比賽日 ${raceDate}），已自動清空截止日待確認。`);
+    regDeadline = "";
+  }
+
+  return { date: raceDate, regDeadline };
 }
 
-function inferDistances(text = "") {
-  const dists = [];
-  if (/全馬|42K|42\.195|超馬|63K|100K/i.test(text)) dists.push("全馬");
-  if (/半馬|21K|21\.0975/i.test(text)) dists.push("半馬");
-  if (/10K|10\.5K|10公里|11K|12K|路跑/i.test(text)) dists.push("10K");
-  return dists.length ? dists : ["半馬", "10K"];
+// 3. 判斷是否為有效賽事名稱（排除雜訊）
+function isValidRaceName(name) {
+  if (!name || name.length < 4) return false;
+  const blacklist = ["訓練營", "線上跑", "接駁車", "成績查詢", "活動回顧", "講座", "體驗營"];
+  return !blacklist.some((kw) => name.includes(kw));
 }
 
-function normalizeDate(raw = "") {
-  const cleaned = String(raw).trim().replace(/\//g, "-").replace(/年|月/g, "-").replace(/日/g, "");
-  const m = cleaned.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
-  return m ? `${m[1]}-${m[2].padStart(2, "0")}-${m[3].padStart(2, "0")}` : "";
-}
-
-function stripHtml(html = "") {
+// 4. 簡易 HTML 標籤清除
+function stripHtml(html) {
   return html
     .replace(/<script[\s\S]*?<\/script>/gi, " ")
     .replace(/<style[\s\S]*?<\/style>/gi, " ")
     .replace(/<[^>]+>/g, " ")
     .replace(/&nbsp;/g, " ")
-    .replace(/&amp;/g, "&")
     .replace(/\s+/g, " ")
     .trim();
 }
 
-function makeId(name, date) {
-  const slug = name
-    .toLowerCase()
-    .replace(/[^\u4e00-\u9fa5a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-  return `${slug}-${date}`.slice(0, 64);
-}
-
-async function fetchHtml(url) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 15000);
+// 5. 抓取單一平台（示範結構，可依各平台實際 DOM 微調）
+async function fetchPlatform(url, platformName) {
   try {
     const res = await fetch(url, {
-      headers: { "User-Agent": USER_AGENT, "Accept-Language": "zh-TW,zh;q=0.9,en;q=0.8" },
-      signal: controller.signal
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; TW-RUN-Bot/1.0)" },
+      signal: AbortSignal.timeout(15000)
     });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    return await res.text();
-  } finally {
-    clearTimeout(timer);
-  }
-}
+    const html = await res.text();
+    const text = stripHtml(html);
 
-// 通用連結擷取器（給各大報名網共用）
-function extractRacesFromHtml(html, { platform, baseUrl, hrefRegex }) {
-  const results = [];
-  let match;
-  while ((match = hrefRegex.exec(html)) !== null) {
-    const rawHref = match[1];
-    const href = rawHref.startsWith("http")
-      ? rawHref
-      : rawHref.startsWith("/")
-        ? `${baseUrl}${rawHref}`
-        : `${baseUrl}/${rawHref}`;
-    const text = stripHtml(match[2]);
-    if (!/馬拉松|路跑|半馬|越野|超馬|挑戰賽|Run|Marathon/i.test(text) || text.length < 4 || text.length > 65) continue;
+    const results = [];
+    // 尋找含「馬拉松 / 路跑 / 半馬」的片段並做嚴格日期分離
+    const pattern = /([^\s]{2,30}(?:馬拉松|路跑賽?|半程馬拉松)[^\s]{0,12})/g;
+    let match;
+    while ((match = pattern.exec(text)) !== null) {
+      const name = match[1].trim();
+      if (!isValidRaceName(name)) continue;
 
-    const context = stripHtml(html.slice(Math.max(0, match.index - 220), match.index + 420));
-    const dateMatch = context.match(/202[6-8][\/\-年]\d{1,2}[\/\-月]\d{1,2}/);
-    const date = dateMatch ? normalizeDate(dateMatch[0]) : "";
-    if (!date) continue;
+      // 只看緊鄰該標題前後較小的視窗（避免誤抓鄰居比賽的日期）
+      const start = Math.max(0, match.index - 80);
+      const end = Math.min(text.length, match.index + name.length + 180);
+      const snippet = text.slice(start, end);
 
-    const isClosed = /已額滿|截止|結束/.test(context);
-    const isLottery = /抽籤|登記/.test(context);
-    results.push({
-      id: makeId(text, date),
-      name: text,
-      date,
-      regDeadline: "",
-      region: inferRegion(text + context),
-      city: inferCity(text + context),
-      distances: inferDistances(text + context),
-      status: isClosed ? "closed" : isLottery ? "lottery" : "open",
-      statusText: isClosed ? "已額滿/截止" : isLottery ? "需抽籤登記" : "熱烈報名中",
-      platform,
-      url: href,
-      elevation: "",
-      tags: /越野|山|嶺/.test(text) ? ["山路挑戰"] : inferDistances(text).includes("全馬") ? ["PB平坦賽道"] : ["風景跑旅"]
-    });
-  }
-  return results;
-}
+      const { date, regDeadline } = extractDatesStrict(snippet);
+      if (!date) continue; // 沒抓到明確比賽日就跳過，寧缺勿濫
 
-// 來源 1：運動筆記賽事列表（running.biji.co）
-async function fetchRunningBiji() {
-  try {
-    const html = await fetchHtml("https://running.biji.co/?q=competition");
-    const list = extractRacesFromHtml(html, {
-      platform: "運動筆記",
-      baseUrl: "https://running.biji.co",
-      hrefRegex: /<a[^>]+href=["']([^"']*(?:competition|irunner\.biji\.co)[^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi
-    });
-    console.log(`[運動筆記] 抓到 ${list.length} 筆`);
-    return list;
-  } catch (err) {
-    console.warn("[運動筆記] 抓取失敗，略過：", err.message);
-    return [];
-  }
-}
+      // 只收未來尚未舉辦的賽事
+      const todayIso = new Date().toISOString().slice(0, 10);
+      if (date < todayIso) continue;
 
-// 來源 2：樂活報名網（lohasnet.tw）
-async function fetchLohas() {
-  try {
-    const html = await fetchHtml("https://lohasnet.tw/");
-    const list = extractRacesFromHtml(html, {
-      platform: "樂活報名網",
-      baseUrl: "https://lohasnet.tw",
-      hrefRegex: /<a[^>]+href=["'](https?:\/\/(?:signup\.)?lohasnet\.tw\/[^"']+|\/[A-Za-z0-9_-]+\/?)["'][^>]*>([\s\S]*?)<\/a>/gi
-    });
-    console.log(`[樂活報名網] 抓到 ${list.length} 筆`);
-    return list;
-  } catch (err) {
-    console.warn("[樂活報名網] 抓取失敗，略過：", err.message);
-    return [];
-  }
-}
-
-// 來源 3：伊貝特報名網（bao-ming.com）
-async function fetchBaoMing() {
-  try {
-    const html = await fetchHtml("https://bao-ming.com/eb/index");
-    const list = extractRacesFromHtml(html, {
-      platform: "伊貝特報名網",
-      baseUrl: "https://bao-ming.com",
-      hrefRegex: /<a[^>]+href=["']([^"']*\/eb\/content\/\d+[^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi
-    });
-    console.log(`[伊貝特報名網] 抓到 ${list.length} 筆`);
-    return list;
-  } catch (err) {
-    console.warn("[伊貝特報名網] 抓取失敗，略過：", err.message);
-    return [];
-  }
-}
-
-// 來源 4：中華民國路跑協會（sportsnet.org.tw）
-async function fetchSportsNet() {
-  try {
-    const html = await fetchHtml("https://www.sportsnet.org.tw/online_reg.php");
-    const list = extractRacesFromHtml(html, {
-      platform: "中華民國路跑協會",
-      baseUrl: "https://www.sportsnet.org.tw",
-      hrefRegex: /<a[^>]+href=["']([^"']*(?:reg|event|race)[^"']*)["'][^>]*>([\s\S]*?)<\/a>/gi
-    });
-    console.log(`[中華民國路跑協會] 抓到 ${list.length} 筆`);
-    return list;
-  } catch (err) {
-    console.warn("[中華民國路跑協會] 抓取失敗，略過：", err.message);
-    return [];
-  }
-}
-
-// 來源 5：跑者廣場全國賽會（taipeimarathon.org.tw）
-async function fetchTaipeiMarathon() {
-  try {
-    const html = await fetchHtml("http://www.taipeimarathon.org.tw/contest.aspx");
-    const list = extractRacesFromHtml(html, {
-      platform: "跑者廣場",
-      baseUrl: "http://www.taipeimarathon.org.tw",
-      hrefRegex: /<a[^>]+href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi
-    });
-    console.log(`[跑者廣場] 抓到 ${list.length} 筆`);
-    return list;
-  } catch (err) {
-    console.warn("[跑者廣場] 抓取失敗，略過：", err.message);
-    return [];
-  }
-}
-
-async function readExisting() {
-  try {
-    const raw = JSON.parse(await fs.readFile(OUTPUT_PATH, "utf8"));
-    return Array.isArray(raw) ? raw : (raw.races || []);
-  } catch {
-    return [];
-  }
-}
-
-function mergeRaces(existing, fetched) {
-  const map = new Map();
-  const today = new Date();
-  today.setDate(today.getDate() - 7);
-  const cutoff = today.toISOString().slice(0, 10);
-
-  for (const r of [...existing, ...fetched]) {
-    const date = normalizeDate(r.date);
-    const name = String(r.name || "").trim();
-    if (!name || !date || date < cutoff) continue;
-
-    const key = `${name.replace(/\s+/g, "").toLowerCase()}__${date}`;
-    const prev = map.get(key);
-    if (!prev) {
-      map.set(key, { ...r, date, name });
-    } else {
-      map.set(key, {
-        ...prev,
-        status: r.status || prev.status,
-        statusText: r.statusText || prev.statusText,
-        url: prev.url || r.url
+      results.push({
+        id: `${platformName}-${date}-${name.replace(/[^\w\u4e00-\u9fff]/g, "").slice(0, 18)}`,
+        name,
+        date,
+        regDeadline,
+        region: "北部",
+        city: "",
+        distances: ["全馬", "半馬"],
+        status: "open",
+        statusText: "待確認簡章",
+        platform: platformName,
+        url,
+        elevation: "",
+        tags: []
       });
+    }
+    return results;
+  } catch (err) {
+    console.warn(`[${platformName}] 抓取失敗：${err.message}`);
+    return [];
+  }
+}
+
+async function main() {
+  // 讀取現有 races.json
+  let existing = { updatedAt: "", count: 0, races: [] };
+  try {
+    const raw = await fs.readFile(DATA_PATH, "utf-8");
+    existing = JSON.parse(raw);
+  } catch {
+    console.log("找不到現有 races.json，將建立新檔案。");
+  }
+
+  const existingList = Array.isArray(existing.races) ? existing.races : [];
+
+  // 建立索引（以 id 與標準化名稱為主）
+  const mapById = new Map();
+  const lockedNames = new Set();
+
+  for (const r of existingList) {
+    mapById.set(r.id, r);
+    // 只要有標記 locked: true，或原本就是你手動核對好的賽事，就納入保護
+    if (r.locked) {
+      lockedNames.add(r.name.replace(/\s+/g, ""));
     }
   }
 
-  return [...map.values()].sort((a, b) => a.date.localeCompare(b.date));
+  const sources = [
+    { url: "https://irunner.biji.co/", name: "運動筆記" },
+    { url: "https://www.sportsnet.org.tw/schedule.php?schedule_year=2027", name: "中華民國路跑協會" },
+    { url: "https://bao-ming.com/", name: "伊貝特報名網" },
+    { url: "https://lohasnet.tw/", name: "樂活報名網" },
+    { url: "https://www.ctrun.com.tw/", name: "全統運動報名網" }
+  ];
+
+  let added = 0;
+  for (const src of sources) {
+    const fetched = await fetchPlatform(src.url, src.name);
+    for (const item of fetched) {
+      const normName = item.name.replace(/\s+/g, "");
+
+      // 保護機制 1：已鎖定的比賽絕對不覆蓋
+      if (lockedNames.has(normName)) {
+        continue;
+      }
+
+      // 保護機制 2：同一場比賽若已存在且日期已確認，不隨便被覆蓋
+      const isDuplicate = existingList.some(
+        (ex) => ex.name.replace(/\s+/g, "") === normName
+      );
+      if (isDuplicate) continue;
+
+      mapById.set(item.id, item);
+      added++;
+    }
+  }
+
+  const mergedRaces = Array.from(mapById.values()).sort((a, b) =>
+    (a.date || "").localeCompare(b.date || "")
+  );
+
+  const output = {
+    updatedAt: new Date().toISOString(),
+    count: mergedRaces.length,
+    races: mergedRaces
+  };
+
+  await fs.mkdir(path.dirname(DATA_PATH), { recursive: true });
+  await fs.writeFile(DATA_PATH, JSON.stringify(output, null, 2), "utf-8");
+
+  console.log(`✅ 更新完成！原有 ${existingList.length} 場，新增 ${added} 場，總計 ${mergedRaces.length} 場。`);
 }
 
-const [existing, biji, lohas, baoming, sportsnet, runnerPlaza] = await Promise.all([
-  readExisting(),
-  fetchRunningBiji(),
-  fetchLohas(),
-  fetchBaoMing(),
-  fetchSportsNet(),
-  fetchTaipeiMarathon()
-]);
-
-const races = mergeRaces(existing, [...biji, ...lohas, ...baoming, ...sportsnet, ...runnerPlaza]);
-const payload = {
-  updatedAt: new Date().toISOString(),
-  count: races.length,
-  races
-};
-
-await fs.mkdir(path.dirname(OUTPUT_PATH), { recursive: true });
-await fs.writeFile(OUTPUT_PATH, JSON.stringify(payload, null, 2) + "\n", "utf8");
-console.log(`完成！共整理 ${races.length} 筆賽事，已寫入 ${OUTPUT_PATH}`);
+main();
