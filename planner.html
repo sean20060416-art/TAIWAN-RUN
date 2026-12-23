@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TW RUN — 2027 賽季規劃・配速・分享海報</title>
+  <style>
+    :root {
+      --bg: #f4f5f2;
+      --card: #ffffff;
+      --ink: #14171a;
+      --muted: #646b73;
+      --line: #e2e5e0;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      padding: 20px 24px;
+    }
+    .wrap { max-width: 1120px; margin: 0 auto; }
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .brand { display: flex; align-items: baseline; gap: 12px; }
+    .brand h1 { margin: 0; font-size: 22px; letter-spacing: 0.08em; font-weight: 800; }
+    .brand span { font-size: 12px; color: var(--muted); letter-spacing: 0.06em; }
+    .nav-actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+    .nav-link { font-size: 13px; color: var(--accent); text-decoration: none; font-weight: 600; }
+    main {
+      padding: 24px;
+      display: grid;
+      grid-template-columns: 1.2fr 0.8fr;
+      gap: 20px;
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+    @media (max-width: 900px) { main { grid-template-columns: 1fr; } }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .card h2 { margin: 0 0 4px; font-size: 16px; letter-spacing: 0.02em; }
+    .sub { margin: 0 0 16px; font-size: 12px; color: var(--muted); }
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    select, input[type="text"], input[type="number"] {
+      padding: 8px 12px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 13px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; }
+    .btn:hover { opacity: 0.92; }
+    .race-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      max-height: 440px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+    .race-item {
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .race-item.selected { border-color: var(--accent); background: var(--accent-soft); }
+    .race-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .race-actions { display: flex; gap: 6px; flex-shrink: 0; }
+    .badge {
+      display: inline-block;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 99px;
+      margin-left: 6px;
+    }
+    .badge-ok { background: var(--ok-bg); color: var(--ok); }
+    .timeline-box {
+      border-left: 2px solid var(--line);
+      padding-left: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .tl-item { position: relative; }
+    .tl-item::before {
+      content: "";
+      position: absolute;
+      left: -19px;
+      top: 6px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+    }
+    .tl-conflict {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--warn);
+      background: var(--warn-bg);
+      padding: 4px 8px;
+      border-radius: 6px;
+      display: inline-block;
+    }
+    .pace-grid, .env-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .env-grid { grid-template-columns: 1fr 1fr; }
+    .field-lbl { font-size: 11px; color: var(--muted); display: block; margin-bottom: 4px; }
+    .pace-summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      background: var(--bg);
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .pace-val { font-size: 17px; font-weight: 800; }
+    .pace-lbl { font-size: 11px; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+    canvas {
+      width: 100%;
+      height: auto;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      display: block;
+      margin-bottom: 12px;
+    }
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      background: var(--ink);
+      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      opacity: 0;
+      transform: translateY(8px);
+      transition: all 0.2s ease;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap top-bar">
+      <div class="brand">
+        <h1>TW RUN</h1>
+        <span>25.0330° N, 121.5654° E · 2027 賽季規劃器</span>
+      </div>
+      <div class="nav-actions">
+        <button class="btn btn-sm" id="copyShareBtn">複製分享連結</button>
+        <button class="btn btn-sm btn-primary" id="exportIcsBtn">匯出 .ics 行事曆</button>
+        <a class="nav-link" href="./index.html">← 返回賽事總覽</a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <section>
+      <div class="card">
+        <h2>01 / 挑選 2027 目標賽事</h2>
+        <p class="sub">勾選想參加的比賽，系統會計算 21 天恢復衝突；也可直接回報日期或狀態勘誤。</p>
+        <div class="controls">
+          <input type="text" id="searchInput" placeholder="搜尋賽事或縣市..." style="flex:1;min-width:140px;" />
+          <select id="regionFilter">
+            <option value="ALL">全部地區</option>
+            <option value="北部">北部</option>
+            <option value="中部">中部</option>
+            <option value="南部">南部</option>
+            <option value="東部">東部</option>
+            <option value="離島">離島</option>
+          </select>
+        </div>
+        <div class="race-list" id="raceList"></div>
+      </div>
+
+      <div class="card">
+        <h2>02 / 賽季時間軸與恢復期檢查</h2>
+        <p class="sub">建議兩場重要賽事間隔至少 21 天；匯出 .ics 時會一併帶入報名截止提醒。</p>
+        <div id="timeline" class="timeline-box">
+          <div style="font-size:13px;color:var(--muted);">尚未選擇任何賽事，請從上方清單加入。</div>
+        </div>
+      </div>
+    </section>
+
+    <aside>
+      <div class="card">
+        <h2>03 / 配速、體感修正與分段推算</h2>
+        <p class="sub">加入起跑氣溫與累積爬升修正，推算較貼近賽道體感的保守完賽時間。</p>
+        <div class="pace-grid">
+          <div>
+            <label class="field-lbl" for="distSelect">距離</label>
+            <select id="distSelect" style="width:100%;">
+              <option value="42.195">全馬 42.2K</option>
+              <option value="21.0975" selected>半馬 21.1K</option>
+              <option value="10">路跑 10K</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-lbl" for="goalHour">目標時</label>
+            <input type="number" id="goalHour" min="0" max="7" value="1" style="width:100%;" />
+          </div>
+          <div>
+            <label class="field-lbl" for="goalMin">目標分</label>
+            <input type="number" id="goalMin" min="0" max="59" value="30" style="width:100%;" />
+          </div>
+        </div>
+        <div class="env-grid">
+          <div>
+            <label class="field-lbl" for="tempInput">起跑氣溫 (°C)</label>
+            <input type="number" id="tempInput" min="0" max="40" value="18" style="width:100%;" />
+          </div>
+          <div>
+            <label class="field-lbl" for="elevInput">累積爬升 (m)</label>
+            <input type="number" id="elevInput" min="0" max="3000" step="50" value="120" style="width:100%;" />
+          </div>
+        </div>
+        <div class="pace-summary">
+          <div>
+            <div class="pace-lbl">基準均速</div>
+            <div class="pace-val" id="avgPace">4:16 /km</div>
+          </div>
+          <div>
+            <div class="pace-lbl">修正後均速</div>
+            <div class="pace-val" id="adjPace">4:21 /km</div>
+          </div>
+          <div>
+            <div class="pace-lbl">保守完賽</div>
+            <div class="pace-val" id="adjTimeText">1:31:50</div>
+          </div>
+        </div>
+        <table>
+          <thead><tr><th>里程</th><th>預估時間（含修正）</th></tr></thead>
+          <tbody id="splitsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>04 / 2027 賽季海報卡（4:5）</h2>
+        <p class="sub">一鍵輸出極簡雜誌風戰表，適合發佈至 IG / Threads。</p>
+        <div class="controls">
+          <input type="text" id="runnerName" value="SEAN" placeholder="你的跑者名稱" style="flex:1;" />
+          <button class="btn btn-primary" id="downloadBtn">下載 PNG</button>
+        </div>
+        <canvas id="posterCanvas" width="1080" height="1350"></canvas>
+      </div>
+    </aside>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const REPO_ISSUES_URL = "https://github.com/sean20060416-art/TAIWAN-RUN/issues/new";
+    const FALLBACK_RACES = [
+      { id: "demo-1", name: "2027 國家地理路跑 RUN FOR EARTH", date: "2027-03-14", regDeadline: "2027-01-07", region: "北部", city: "台北市", distances: ["半馬", "10K"], url: "https://irunner.biji.co/" },
+      { id: "demo-2", name: "2027 ZEPRO RUN 全國半程馬拉松－桃園場", date: "2027-03-21", regDeadline: "2027-01-15", region: "北部", city: "桃園市", distances: ["半馬", "10K"], url: "https://www.ctrun.com.tw/" },
+      { id: "demo-3", name: "2027 杏輝宜蘭馬拉松", date: "2027-04-10", regDeadline: "", region: "北部", city: "宜蘭縣", distances: ["全馬", "半馬", "10K"], url: "https://irunner.biji.co/" },
+      { id: "demo-4", name: "2027 TS WOMEN RUN 台北女子路跑", date: "2027-04-11", regDeadline: "", region: "北部", city: "台北市", distances: ["半馬", "10K"], url: "https://www.sportsnet.org.tw/" },
+      { id: "demo-5", name: "2027 長榮航空馬拉松", date: "2027-10-24", regDeadline: "", region: "北部", city: "台北市", distances: ["全馬", "半馬", "10K"], url: "https://irunner.biji.co/" },
+      { id: "demo-6", name: "2027 臺北馬拉松", date: "2027-12-19", regDeadline: "", region: "北部", city: "台北市", distances: ["全馬", "半馬"], url: "https://taipeimarathon.org.tw/" }
+    ];
+
+    let allRaces = [];
+    let selectedIds = new Set();
+
+    const showToast = (msg) => {
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.classList.add("show");
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.remove("show"), 2200);
+    };
+
+    const fmtMinSec = (sec) => {
+      const m = Math.floor(sec / 60);
+      const s = Math.round(sec % 60);
+      return `${m}:${String(s).padStart(2, "0")}`;
+    };
+
+    const fmtHMS = (sec) => {
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = Math.round(sec % 60);
+      return `${h}:${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+    };
+
+    function initStateFromQueryOrStorage() {
+      const params = new URLSearchParams(location.search);
+      const racesParam = params.get("races");
+      if (racesParam) {
+        selectedIds = new Set(racesParam.split(",").filter(Boolean));
+      } else {
+        selectedIds = new Set(JSON.parse(localStorage.getItem("twrun_selected") || "[]"));
+      }
+      if (params.get("dist")) document.getElementById("distSelect").value = params.get("dist");
+      if (params.get("h")) document.getElementById("goalHour").value = params.get("h");
+      if (params.get("m")) document.getElementById("goalMin").value = params.get("m");
+      if (params.get("temp")) document.getElementById("tempInput").value = params.get("temp");
+      if (params.get("elev")) document.getElementById("elevInput").value = params.get("elev");
+      if (params.get("runner")) document.getElementById("runnerName").value = params.get("runner");
+    }
+
+    async function loadRaces() {
+      initStateFromQueryOrStorage();
+      try {
+        const res = await fetch("./data/races.json?t=" + Date.now());
+        if (!res.ok) throw new Error("fetch failed");
+        const data = await res.json();
+        allRaces = Array.isArray(data.races) && data.races.length ? data.races : FALLBACK_RACES;
+      } catch {
+        allRaces = FALLBACK_RACES;
+      }
+      if (selectedIds.size === 0 && allRaces.length >= 2) {
+        selectedIds.add(allRaces[0].id);
+        selectedIds.add(allRaces[1].id);
+      }
+      renderAll();
+    }
+
+    function getSelectedSorted() {
+      return allRaces
+        .filter((r) => selectedIds.has(r.id))
+        .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
+    }
+
+    function saveSelected() {
+      localStorage.setItem("twrun_selected", JSON.stringify([...selectedIds]));
+    }
+
+    function buildIssueUrl(race) {
+      const title = encodeURIComponent(`[勘誤回報] ${race.name} (${race.date || "日期待定"})`);
+      const body = encodeURIComponent(
+        `賽事名稱：${race.name}\n目前日期：${race.date || "未填"}\n報名截止：${race.regDeadline || "未填"}\n來源網址：${race.url || ""}\n\n請說明需要修正的項目（例如：改期、已額滿、名稱錯誤）：\n`
+      );
+      return `${REPO_ISSUES_URL}?title=${title}&body=${body}`;
+    }
+
+    function renderRaceList() {
+      const q = document.getElementById("searchInput").value.trim().toLowerCase();
+      const region = document.getElementById("regionFilter").value;
+      const listEl = document.getElementById("raceList");
+
+      const filtered = allRaces.filter((r) => {
+        if (region !== "ALL" && r.region !== region) return false;
+        if (q && !`${r.name} ${r.city || ""} ${r.region || ""}`.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      listEl.innerHTML = filtered.slice(0, 60).map((r) => {
+        const isSel = selectedIds.has(r.id);
+        return `
+          <div class="race-item ${isSel ? "selected" : ""}">
+            <div>
+              <div style="font-size:13px;font-weight:700;">${r.name}</div>
+              <div class="race-meta">${r.date || "日期待定"} · ${r.city || r.region || ""} · ${(r.distances || []).join(" / ")}</div>
+            </div>
+            <div class="race-actions">
+              <a class="btn btn-sm" href="${buildIssueUrl(r)}" target="_blank" rel="noopener">勘誤</a>
+              <button class="btn btn-sm ${isSel ? "btn-primary" : ""}" onclick="toggleRace('${r.id.replace(/'/g, "\\'")}')">
+                ${isSel ? "已加入" : "+ 加入"}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join("") || `<div style="font-size:13px;color:var(--muted);">找不到符合條件的賽事。</div>`;
+    }
+
+    window.toggleRace = function (id) {
+      if (selectedIds.has(id)) selectedIds.delete(id);
+      else selectedIds.add(id);
+      saveSelected();
+      renderAll();
+    };
+
+    function renderTimeline() {
+      const chosen = getSelectedSorted();
+      const tlEl = document.getElementById("timeline");
+      if (!chosen.length) {
+        tlEl.innerHTML = `<div style="font-size:13px;color:var(--muted);">尚未選擇任何賽事，請從上方清單加入。</div>`;
+        return;
+      }
+
+      tlEl.innerHTML = chosen.map((r, idx) => {
+        let gapHtml = "";
+        if (idx > 0 && chosen[idx - 1].date && r.date) {
+          const prev = new Date(chosen[idx - 1].date + "T00:00:00");
+          const curr = new Date(r.date + "T00:00:00");
+          const diffDays = Math.round((curr - prev) / 86400000);
+          if (diffDays < 21) {
+            gapHtml = `<div class="tl-conflict">⚠ 與上一場僅隔 ${diffDays} 天（低於建議 21 天恢復期）</div>`;
+          } else {
+            gapHtml = `<span class="badge badge-ok">距上一場 ${diffDays} 天</span>`;
+          }
+        }
+        const regText = r.regDeadline ? ` · 報名截止 ${r.regDeadline}` : "";
+        return `
+          <div class="tl-item">
+            <div style="font-size:12px;color:var(--muted);font-weight:600;">${r.date || "日期待定"} · ${r.city || r.region || ""}${regText}</div>
+            <div style="font-size:14px;font-weight:700;">${r.name}</div>
+            ${gapHtml}
+          </div>
+        `;
+      }).join("");
+    }
+
+    function computePaceMetrics() {
+      const dist = parseFloat(document.getElementById("distSelect").value);
+      const h = parseInt(document.getElementById("goalHour").value || "0", 10);
+      const m = parseInt(document.getElementById("goalMin").value || "0", 10);
+      const temp = Math.max(0, parseFloat(document.getElementById("tempInput").value || "18"));
+      const elev = Math.max(0, parseFloat(document.getElementById("elevInput").value || "0"));
+
+      const baseSec = Math.max(60, h * 3600 + m * 60);
+      const basePaceSec = baseSec / dist;
+
+      // 簡易保守修正：高於 16°C 每度約 +0.35%，每 100m 爬升約 +0.6%
+      const heatFactor = temp > 16 ? (temp - 16) * 0.0035 : 0;
+      const elevFactor = (elev / 100) * 0.006;
+      const adjTotalSec = baseSec * (1 + heatFactor + elevFactor);
+      const adjPaceSec = adjTotalSec / dist;
+
+      return { dist, basePaceSec, adjPaceSec, adjTotalSec };
+    }
+
+    function renderPace() {
+      const { dist, basePaceSec, adjPaceSec, adjTotalSec } = computePaceMetrics();
+      document.getElementById("avgPace").textContent = `${fmtMinSec(basePaceSec)} /km`;
+      document.getElementById("adjPace").textContent = `${fmtMinSec(adjPaceSec)} /km`;
+      document.getElementById("adjTimeText").textContent = fmtHMS(adjTotalSec);
+
+      const marks = [];
+      for (let km = 5; km < dist; km += 5) marks.push(km);
+      marks.push(dist);
+
+      document.getElementById("splitsBody").innerHTML = marks.map((km) => `
+        <tr>
+          <td>${km === dist ? `終點 (${dist}K)` : `${km} km`}</td>
+          <td style="font-weight:600;">${fmtHMS(km * adjPaceSec)}</td>
+        </tr>
+      `).join("");
+    }
+
+    function drawPoster() {
+      const canvas = document.getElementById("posterCanvas");
+      const ctx = canvas.getContext("2d");
+      const name = (document.getElementById("runnerName").value || "RUNNER").toUpperCase();
+      const chosen = getSelectedSorted().slice(0, 6);
+      const { adjPaceSec, adjTotalSec } = computePaceMetrics();
+
+      ctx.fillStyle = "#f4f3ef";
+      ctx.fillRect(0, 0, 1080, 1350);
+
+      ctx.strokeStyle = "#18181b";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(56, 56, 968, 1238);
+
+      ctx.fillStyle = "#52525b";
+      ctx.font = "500 24px monospace";
+      ctx.fillText("TW RUN / SEASON CALENDAR", 96, 126);
+      ctx.textAlign = "right";
+      ctx.fillText("25.0330° N, 121.5654° E", 984, 126);
+      ctx.textAlign = "left";
+
+      ctx.strokeStyle = "#d4d4d8";
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(96, 152); ctx.lineTo(984, 152); ctx.stroke();
+
+      ctx.fillStyle = "#111111";
+      ctx.font = "800 112px sans-serif";
+      ctx.fillText("2027", 92, 290);
+      ctx.font = "700 48px sans-serif";
+      ctx.fillText(`${name}'S SEASON`, 96, 355);
+
+      ctx.fillStyle = "#1d4ed8";
+      ctx.fillRect(96, 396, 888, 118);
+      ctx.fillStyle = "#dbeafe";
+      ctx.font = "500 22px sans-serif";
+      ctx.fillText("ADJ. FINISH", 132, 438);
+      ctx.fillText("ADJ. PACE", 450, 438);
+      ctx.fillText("RACES", 770, 438);
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 42px sans-serif";
+      ctx.fillText(fmtHMS(adjTotalSec), 132, 488);
+      ctx.fillText(`${fmtMinSec(adjPaceSec)} /km`, 450, 488);
+      ctx.fillText(String(chosen.length).padStart(2, "0"), 770, 488);
+
+      let y = 590;
+      ctx.fillStyle = "#71717a";
+      ctx.font = "600 22px monospace";
+      ctx.fillText("SCHEDULED RACES", 96, y);
+      y += 40;
+
+      if (!chosen.length) {
+        ctx.fillStyle = "#52525b";
+        ctx.font = "400 30px sans-serif";
+        ctx.fillText("尚未加入賽事，請於左側清單勾選。", 96, y + 30);
+      } else {
+        chosen.forEach((r) => {
+          ctx.strokeStyle = "#d4d4d8";
+          ctx.beginPath(); ctx.moveTo(96, y); ctx.lineTo(984, y); ctx.stroke();
+
+          ctx.fillStyle = "#18181b";
+          ctx.font = "700 28px monospace";
+          ctx.fillText(r.date || "TBD", 96, y + 48);
+
+          ctx.font = "700 30px sans-serif";
+          const shortTitle = r.name.length > 20 ? r.name.slice(0, 20) + "…" : r.name;
+          ctx.fillText(shortTitle, 290, y + 48);
+
+          ctx.fillStyle = "#52525b";
+          ctx.font = "400 24px sans-serif";
+          ctx.fillText(`${r.city || r.region || ""}  ·  ${(r.distances || []).join(" / ")}`, 290, y + 84);
+          y += 108;
+        });
+      }
+
+      ctx.fillStyle = "#71717a";
+      ctx.font = "500 22px monospace";
+      ctx.fillText("sean20060416-art.github.io/TAIWAN-RUN", 96, 1246);
+    }
+
+    function exportIcs() {
+      const chosen = getSelectedSorted().filter((r) => /^\d{4}-\d{2}-\d{2}$/.test(r.date || ""));
+      if (!chosen.length) {
+        showToast("請先勾選有明確日期的賽事");
+        return;
+      }
+      const stamp = new Date().toISOString().replace(/[-:]/g, "").split(".")[0] + "Z";
+      const events = [];
+
+      chosen.forEach((r, idx) => {
+        const ymd = r.date.replace(/-/g, "");
+        events.push([
+          "BEGIN:VEVENT",
+          `UID:twrun-race-${idx}-${ymd}@taiwan-run`,
+          `DTSTAMP:${stamp}`,
+          `DTSTART;VALUE=DATE:${ymd}`,
+          `SUMMARY:${r.name}`,
+          `LOCATION:${r.city || r.region || "Taiwan"}`,
+          `DESCRIPTION:TW RUN 2027 賽季排程 ${r.url || ""}`,
+          "END:VEVENT"
+        ].join("\r\n"));
+
+        if (/^\d{4}-\d{2}-\d{2}$/.test(r.regDeadline || "")) {
+          const dmd = r.regDeadline.replace(/-/g, "");
+          events.push([
+            "BEGIN:VEVENT",
+            `UID:twrun-reg-${idx}-${dmd}@taiwan-run`,
+            `DTSTAMP:${stamp}`,
+            `DTSTART;VALUE=DATE:${dmd}`,
+            `SUMMARY:[報名截止] ${r.name}`,
+            `DESCRIPTION:提醒截止日 ${r.url || ""}`,
+            "END:VEVENT"
+          ].join("\r\n"));
+        }
+      });
+
+      const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//TW RUN//2027 Planner//ZH", ...events, "END:VCALENDAR"].join("\r\n");
+      const blob = new Blob([ics], { type: "text/calendar;charset=utf-8" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "TW-RUN-2027-Season.ics";
+      a.click();
+      URL.revokeObjectURL(url);
+      showToast("已匯出 TW-RUN-2027-Season.ics");
+    }
+
+    function buildShareUrl() {
+      const url = new URL(location.href);
+      url.searchParams.set("races", [...selectedIds].join(","));
+      url.searchParams.set("dist", document.getElementById("distSelect").value);
+      url.searchParams.set("h", document.getElementById("goalHour").value);
+      url.searchParams.set("m", document.getElementById("goalMin").value);
+      url.searchParams.set("temp", document.getElementById("tempInput").value);
+      url.searchParams.set("elev", document.getElementById("elevInput").value);
+      url.searchParams.set("runner", document.getElementById("runnerName").value.trim() || "SEAN");
+      return url.toString();
+    }
+
+    function renderAll() {
+      renderRaceList();
+      renderTimeline();
+      renderPace();
+      drawPoster();
+    }
+
+    ["searchInput", "regionFilter", "distSelect", "goalHour", "goalMin", "tempInput", "elevInput", "runnerName"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", renderAll);
+    });
+
+    document.getElementById("exportIcsBtn").addEventListener("click", exportIcs);
+    document.getElementById("copyShareBtn").addEventListener("click", async () => {
+      const shareUrl = buildShareUrl();
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+        showToast("已複製賽季分享連結");
+      } catch {
+        prompt("複製以下連結分享：", shareUrl);
+      }
+    });
+
+    document.getElementById("downloadBtn").addEventListener("click", () => {
+      const link = document.createElement("a");
+      link.download = `TW-RUN-2027-${(document.getElementById("runnerName").value || "SEASON").toUpperCase()}.png`;
+      link.href = document.getElementById("posterCanvas").toDataURL("image/png");
+      link.click();
+      showToast("已下載賽季海報 PNG");
+    });
+
+    loadRaces();
+  </script>
+</body>
+</html>
