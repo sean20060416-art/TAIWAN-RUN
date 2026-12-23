@@ -3,883 +3,327 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TW RUN | 全台馬拉松倒數與報名查詢</title>
+  <title>TW RUN — 2027 台灣馬拉松與路跑賽事總覽</title>
   <style>
     :root {
-      --primary: #0066ff;
-      --primary-hover: #0052cc;
-      --primary-light: #eef5ff;
-      --bg: #f6f8fc;
-      --surface: #ffffff;
-      --text: #0f172a;
-      --text-muted: #64748b;
-      --border: #e2e8f0;
-      --green: #10b981;
-      --green-bg: #ecfdf5;
-      --amber: #f59e0b;
-      --amber-bg: #fffbeb;
-      --blue: #3b82f6;
-      --blue-bg: #eff6ff;
-      --gray: #94a3b8;
-      --gray-bg: #f1f5f9;
-      --danger: #ef4444;
-      --danger-bg: #fef2f2;
-      --radius: 16px;
-      --shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
+      --bg: #f4f5f2;
+      --card: #ffffff;
+      --ink: #14171a;
+      --muted: #646b73;
+      --line: #e2e5e0;
+      --accent: #1d4ed8;
+      --accent-soft: #eff6ff;
+      --ok: #15803d;
+      --ok-bg: #f0fdf4;
+      --warn: #b45309;
+      --warn-bg: #fffbeb;
     }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
+    * { box-sizing: border-box; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      margin: 0;
+      font-family: "Inter", -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif;
       background: var(--bg);
-      color: var(--text);
+      color: var(--ink);
       line-height: 1.5;
-      -webkit-font-smoothing: antialiased;
     }
-
     header {
-      background: linear-gradient(135deg, #0052cc 0%, #0077ff 60%, #38bdf8 100%);
-      color: #fff;
-      padding: 36px 20px 44px;
+      background: var(--card);
+      border-bottom: 1px solid var(--line);
+      padding: 18px 24px;
+      position: sticky;
+      top: 0;
+      z-index: 10;
     }
-
-    .container { max-width: 1120px; margin: 0 auto; }
-
-    .brand-row {
+    .wrap { max-width: 1160px; margin: 0 auto; }
+    .top {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      flex-wrap: wrap;
-      gap: 16px;
-      margin-bottom: 14px;
-    }
-
-    .logo {
-      font-size: 1.65rem;
-      font-weight: 800;
-      letter-spacing: 0.5px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-    }
-
-    .logo-badge {
-      background: rgba(255, 255, 255, 0.2);
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      backdrop-filter: blur(6px);
-    }
-
-    .hero-sub { font-size: 0.96rem; opacity: 0.92; max-width: 640px; }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-      background: rgba(255, 255, 255, 0.16);
-      padding: 5px;
-      border-radius: 12px;
-      backdrop-filter: blur(8px);
-    }
-
-    .tab-btn {
-      border: none;
-      background: transparent;
-      color: #fff;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .tab-btn.active {
-      background: #fff;
-      color: var(--primary);
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-    }
-
-    .fav-count {
-      background: var(--danger);
-      color: #fff;
-      font-size: 0.72rem;
-      padding: 1px 6px;
-      border-radius: 999px;
-    }
-
-    .highlight-bar {
-      margin-top: -24px;
-      margin-bottom: 20px;
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 14px;
-    }
-
-    .stat-card {
-      background: var(--surface);
-      border-radius: 14px;
-      padding: 16px 20px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .stat-label { font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
-    .stat-value { font-size: 1.35rem; font-weight: 800; color: var(--primary); }
-    .stat-desc {
-      font-size: 0.8rem;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .sync-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
       flex-wrap: wrap;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.08em;
+      font-weight: 800;
+    }
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .actions {
+      display: flex;
       gap: 10px;
-      margin-bottom: 14px;
-      font-size: 0.82rem;
-      color: var(--text-muted);
-    }
-
-    .sync-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
-    .filter-panel {
-      background: var(--surface);
-      border-radius: var(--radius);
-      padding: 20px;
-      box-shadow: var(--shadow);
-      border: 1px solid var(--border);
-      margin-bottom: 24px;
-    }
-
-    .filter-grid {
-      display: grid;
-      grid-template-columns: 2fr repeat(4, 1fr);
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    @media (max-width: 900px) {
-      .filter-grid { grid-template-columns: 1fr 1fr; }
-      .filter-grid input { grid-column: span 2; }
-    }
-
-    .filter-control {
-      width: 100%;
-      padding: 10px 14px;
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      font-size: 0.9rem;
-      background: #fff;
-      color: var(--text);
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    .filter-control:focus {
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(0, 102, 255, 0.12);
-    }
-
-    .tag-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-
-    .tag-filter {
-      border: 1px solid var(--border);
-      background: #fff;
-      color: var(--text-muted);
-      padding: 5px 12px;
-      border-radius: 999px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-    }
-
-    .tag-filter:hover { border-color: var(--primary); color: var(--primary); }
-    .tag-filter.active { background: var(--primary); border-color: var(--primary); color: #fff; }
-
-    .reset-btn {
-      margin-left: auto;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-size: 0.82rem;
-      cursor: pointer;
-      text-decoration: underline;
-    }
-
-    .race-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
-      gap: 18px;
-      margin-bottom: 48px;
-    }
-
-    .race-card {
-      background: var(--surface);
-      border-radius: var(--radius);
-      padding: 20px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      transition: transform 0.2s, box-shadow 0.2s;
-    }
-
-    .race-card:hover {
-      transform: translateY(-3px);
-      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.08);
-    }
-
-    .card-top {
-      display: flex;
-      justify-content: space-between;
+      flex-wrap: wrap;
       align-items: center;
-      margin-bottom: 12px;
     }
-
-    .status-badge {
+    .btn {
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      font-weight: 700;
-    }
-
-    .status-dot { width: 8px; height: 8px; border-radius: 50%; }
-    .status-open { background: var(--green-bg); color: #047857; }
-    .status-open .status-dot { background: var(--green); }
-    .status-soon { background: var(--amber-bg); color: #b45309; }
-    .status-soon .status-dot { background: var(--amber); }
-    .status-lottery { background: var(--blue-bg); color: #1d4ed8; }
-    .status-lottery .status-dot { background: var(--blue); }
-    .status-closed { background: var(--gray-bg); color: #475569; }
-    .status-closed .status-dot { background: var(--gray); }
-
-    .fav-btn {
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      width: 34px;
-      height: 34px;
-      border-radius: 50%;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 1.05rem;
-      transition: all 0.2s;
-    }
-
-    .fav-btn:hover { background: #fff1f2; border-color: #fecdd3; }
-    .fav-btn.active { background: #ffe4e6; border-color: #fda4af; }
-
-    .race-title { font-size: 1.15rem; font-weight: 800; margin-bottom: 6px; }
-    .race-meta {
-      font-size: 0.85rem;
-      color: var(--text-muted);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-      margin-bottom: 14px;
-    }
-
-    .countdown-box {
-      background: var(--primary-light);
-      border-radius: 12px;
-      padding: 12px 14px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 14px;
-    }
-
-    .cd-main { display: flex; align-items: baseline; gap: 6px; }
-    .cd-num { font-size: 1.55rem; font-weight: 800; color: var(--primary); line-height: 1; }
-    .cd-unit { font-size: 0.82rem; font-weight: 600; color: #334155; }
-    .cd-sub { text-align: right; font-size: 0.78rem; color: var(--text-muted); font-weight: 600; }
-    .cd-weeks { color: var(--primary); font-weight: 700; }
-
-    .pills-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; }
-    .pill { font-size: 0.75rem; padding: 3px 8px; border-radius: 6px; font-weight: 600; background: #f1f5f9; color: #334155; }
-    .pill-tag { background: #fff; border: 1px solid var(--border); color: var(--text-muted); }
-
-    .card-actions {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border);
-    }
-
-    .btn {
-      padding: 8px 12px;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      text-align: center;
+      padding: 9px 14px;
+      border-radius: 9px;
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
       text-decoration: none;
       cursor: pointer;
-      border: none;
-      transition: all 0.2s;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 5px;
     }
-
-    .btn-sm { padding: 5px 10px; font-size: 0.78rem; }
-    .btn-primary { background: var(--primary); color: #fff; }
-    .btn-primary:hover { background: var(--primary-hover); }
-    .btn-outline { background: #fff; color: var(--text); border: 1px solid var(--border); }
-    .btn-outline:hover { background: #f8fafc; border-color: #cbd5e1; }
-    .btn-disabled { background: var(--gray-bg); color: #94a3b8; }
-
-    .timeline-container {
-      background: var(--surface);
-      border-radius: var(--radius);
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    main {
+      max-width: 1160px;
+      margin: 0 auto;
       padding: 24px;
-      border: 1px solid var(--border);
-      box-shadow: var(--shadow);
-      margin-bottom: 48px;
     }
-
-    .timeline-item {
+    .status-bar {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px 16px;
       display: flex;
-      gap: 18px;
-      padding: 18px 0;
-      border-bottom: 1px dashed var(--border);
+      justify-content: space-between;
       align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      margin-bottom: 16px;
+    }
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+    input, select {
+      padding: 9px 12px;
+      border: 1px solid var(--line);
+      border-radius: 9px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 13px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 14px;
+    }
+    .race-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .race-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .race-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    .pill {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 99px;
+      white-space: nowrap;
+      background: var(--ok-bg);
+      color: var(--ok);
+    }
+    .pill.closed {
+      background: var(--warn-bg);
+      color: var(--warn);
+    }
+    .meta {
+      font-size: 13px;
+      color: var(--muted);
+      display: grid;
+      gap: 4px;
+    }
+    .tags {
+      display: flex;
+      gap: 6px;
       flex-wrap: wrap;
     }
-
-    .timeline-item:last-child { border-bottom: none; }
-
-    .tl-date {
-      min-width: 110px;
-      text-align: center;
-      background: var(--primary-light);
-      color: var(--primary);
-      padding: 10px;
-      border-radius: 12px;
-      font-weight: 800;
+    .tag {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--bg);
+      color: var(--ink);
     }
-
-    .tl-date small { display: block; font-size: 0.75rem; font-weight: 600; color: var(--text-muted); }
-    .tl-info { flex: 1; min-width: 220px; }
-
-    .conflict-warning {
-      background: var(--danger-bg);
-      color: var(--danger);
-      border: 1px solid #fecaca;
-      font-size: 0.78rem;
+    .card-foot {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid var(--line);
+      padding-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .card-foot a {
+      color: var(--accent);
       font-weight: 700;
-      padding: 4px 10px;
-      border-radius: 8px;
-      display: inline-block;
-      margin-top: 6px;
+      text-decoration: none;
     }
-
-    .empty-state {
-      text-align: center;
-      padding: 60px 20px;
-      color: var(--text-muted);
-      grid-column: 1 / -1;
-    }
-
-    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-
   <header>
-    <div class="container">
-      <div class="brand-row">
-        <div class="logo">
-          TW RUN <span class="logo-badge">2027 賽季整合版</span>
-        </div>
-        <div class="tabs">
-          <button class="tab-btn active" id="tab-all" onclick="switchTab('all')">全台賽事</button>
-          <button class="tab-btn" id="tab-fav" onclick="switchTab('fav')">
-            我的收藏時間軸 <span class="fav-count" id="fav-count">0</span>
-          </button>
-        </div>
+    <div class="wrap top">
+      <div class="brand">
+        <h1>TW RUN</h1>
+        <p>2027 台灣路跑與馬拉松賽季總覽</p>
       </div>
-      <p class="hero-sub">整合全台馬拉松日期、報名狀態燈號、開賽倒數天數與週數；自動同步 <code>data/races.json</code>，支援一鍵加行事曆與撞期提醒。</p>
+      <div class="actions">
+        <a class="btn" href="./planner.html">📅 賽季規劃・配速・海報</a>
+        <button class="btn btn-primary" id="syncBtn" type="button">🔄 立即更新賽事</button>
+      </div>
     </div>
   </header>
 
-  <main class="container" style="padding: 0 20px;">
-    <section class="highlight-bar">
-      <div class="stat-card">
-        <span class="stat-label">目前收錄賽事</span>
-        <span class="stat-value" id="stat-total">0</span>
-        <span class="stat-desc">涵蓋北中南東與離島熱門場次</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">熱烈報名中 / 即將截止</span>
-        <span class="stat-value" id="stat-open">0</span>
-        <span class="stat-desc">點擊卡片按鈕直達報名系統</span>
-      </div>
-      <div class="stat-card">
-        <span class="stat-label">最近即將開跑</span>
-        <span class="stat-value" id="stat-next-days">--</span>
-        <span class="stat-desc" id="stat-next-name">計算中...</span>
-      </div>
-    </section>
-
-    <div class="sync-bar">
-      <span id="sync-status">初始化中...</span>
-      <div class="sync-actions">
-        <button class="btn btn-outline btn-sm" id="search-btn" onclick="triggerAndSync()">🔄 立即更新賽事</button>
-        <button class="btn btn-outline btn-sm" onclick="syncRaces(true)" title="只重新讀取快取/JSON">重新整理清單</button>
-      </div>
+  <main>
+    <div class="status-bar">
+      <div id="syncStatus">初始化中...</div>
+      <div id="countText">載入 0 場賽事</div>
     </div>
 
-    <div id="view-all">
-      <section class="filter-panel">
-        <div class="filter-grid">
-          <input type="text" id="search-input" class="filter-control" placeholder="搜尋賽事名稱、城市或報名平台..." oninput="renderRaces()" />
-          <select id="filter-region" class="filter-control" onchange="renderRaces()">
-            <option value="">所有地區</option>
-            <option value="北部">北部</option>
-            <option value="中部">中部</option>
-            <option value="南部">南部</option>
-            <option value="東部">東部</option>
-            <option value="離島">離島</option>
-          </select>
-          <select id="filter-dist" class="filter-control" onchange="renderRaces()">
-            <option value="">所有組別</option>
-            <option value="全馬">全馬 42K</option>
-            <option value="半馬">半馬 21K</option>
-            <option value="10K">10K</option>
-          </select>
-          <select id="filter-month" class="filter-control" onchange="renderRaces()">
-            <option value="">所有月份</option>
-            <option value="1">1 月</option>
-            <option value="2">2 月</option>
-            <option value="3">3 月</option>
-            <option value="4">4 月</option>
-            <option value="5">5 月</option>
-            <option value="6">6 月</option>
-            <option value="7">7 月</option>
-            <option value="8">8 月</option>
-            <option value="9">9 月</option>
-            <option value="10">10 月</option>
-            <option value="11">11 月</option>
-            <option value="12">12 月</option>
-          </select>
-          <select id="filter-status" class="filter-control" onchange="renderRaces()">
-            <option value="">所有狀態</option>
-            <option value="open">報名中</option>
-            <option value="soon">即將截止</option>
-            <option value="lottery">需抽籤</option>
-            <option value="closed">已額滿/截止</option>
-          </select>
-        </div>
-
-        <div class="tag-row">
-          <button class="tag-filter" onclick="toggleTag(this, 'PB平坦賽道')">#PB平坦賽道</button>
-          <button class="tag-filter" onclick="toggleTag(this, '國際認證')">#國際認證</button>
-          <button class="tag-filter" onclick="toggleTag(this, '美食補給')">#美食補給</button>
-          <button class="tag-filter" onclick="toggleTag(this, '風景跑旅')">#風景跑旅</button>
-          <button class="tag-filter" onclick="toggleTag(this, '山路挑戰')">#山路挑戰</button>
-          <button class="reset-btn" onclick="resetFilters()">清除所有篩選</button>
-        </div>
-      </section>
-
-      <section class="race-grid" id="race-grid"></section>
+    <div class="filters">
+      <input id="qInput" type="text" placeholder="搜尋賽事名稱或縣市..." style="flex:1;min-width:200px;" />
+      <select id="regionSelect">
+        <option value="ALL">全部地區</option>
+        <option value="北部">北部</option>
+        <option value="中部">中部</option>
+        <option value="南部">南部</option>
+        <option value="東部">東部</option>
+        <option value="離島">離島</option>
+      </select>
+      <select id="distSelect">
+        <option value="ALL">全部組別</option>
+        <option value="全馬">全馬</option>
+        <option value="半馬">半馬</option>
+        <option value="10K">10K</option>
+      </select>
     </div>
 
-    <div id="view-fav" class="hidden">
-      <section class="timeline-container" id="timeline-container"></section>
-    </div>
+    <div class="grid" id="raceGrid"></div>
   </main>
 
   <script>
-    const DATA_URL = "./data/races.json";
-    const CACHE_KEY = "twrun_races_cache_v2";
-    const META_KEY = "twrun_races_updated_at";
-    const FAV_KEY = "twrun_favs";
     const WORKER_URL = "https://tw-run-trigger.sean20060416.workers.dev";
+    let races = [];
 
-    const FALLBACK_RACES = [
-      {
-        id: "taipei-new-year-2027",
-        name: "2027 台北渣打公益馬拉松",
-        date: "2027-01-10",
-        regDeadline: "2026-12-28",
-        region: "北部",
-        city: "台北市",
-        distances: ["全馬", "半馬", "10K"],
-        status: "soon",
-        statusText: "即將截止",
-        platform: "運動筆記",
-        url: "https://irunner.biji.co/",
-        elevation: "爬升 110m",
-        tags: ["PB平坦賽道", "國際認證"]
-      }
-    ];
+    function daysUntil(iso) {
+      if (!iso) return null;
+      const diff = Math.ceil((new Date(iso + "T00:00:00") - new Date()) / 86400000);
+      return Number.isFinite(diff) ? diff : null;
+    }
 
-    let RACES = [...FALLBACK_RACES];
-    let selectedTags = new Set();
-    let favorites = JSON.parse(localStorage.getItem(FAV_KEY) || "[]");
-    let countdownTimer = null;
+    function render() {
+      const q = document.getElementById("qInput").value.trim().toLowerCase();
+      const region = document.getElementById("regionSelect").value;
+      const dist = document.getElementById("distSelect").value;
 
-    function parseCSV(text) {
-      const rows = [];
-      let row = [], cell = "", inQuotes = false;
-
-      for (let i = 0; i < text.length; i++) {
-        const ch = text[i], next = text[i + 1];
-        if (ch === '"' && inQuotes && next === '"') { cell += '"'; i++; }
-        else if (ch === '"') { inQuotes = !inQuotes; }
-        else if (ch === "," && !inQuotes) { row.push(cell.trim()); cell = ""; }
-        else if ((ch === "\n" || ch === "\r") && !inQuotes) {
-          if (ch === "\r" && next === "\n") i++;
-          row.push(cell.trim());
-          if (row.some(v => v !== "")) rows.push(row);
-          row = []; cell = "";
-        } else { cell += ch; }
-      }
-      if (cell.length || row.length) { row.push(cell.trim()); rows.push(row); }
-      if (rows.length < 2) return [];
-
-      const [headers, ...body] = rows;
-      return body.map(cols => {
-        const obj = Object.fromEntries(headers.map((h, idx) => [h.trim(), (cols[idx] ?? "").trim()]));
-        return {
-          ...obj,
-          distances: obj.distances ? obj.distances.split("|").map(s => s.trim()).filter(Boolean) : [],
-          tags: obj.tags ? obj.tags.split("|").map(s => s.trim()).filter(Boolean) : []
-        };
+      const list = races.filter((r) => {
+        if (region !== "ALL" && r.region !== region) return false;
+        if (dist !== "ALL" && !(r.distances || []).includes(dist)) return false;
+        if (q && !`${r.name} ${r.city || ""} ${r.platform || ""}`.toLowerCase().includes(q)) return false;
+        return true;
       });
-    }
 
-    function setSyncStatus(text) {
-      const el = document.getElementById("sync-status");
-      if (el) el.textContent = text;
-    }
+      document.getElementById("countText").textContent = `顯示 ${list.length} / ${races.length} 場賽事`;
 
-    async function syncRaces(isManual = false) {
-      if (isManual) setSyncStatus("同步最新賽事中...");
-
-      try {
-        const sep = DATA_URL.includes("?") ? "&" : "?";
-        const res = await fetch(`${DATA_URL}${sep}_t=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        const contentType = res.headers.get("content-type") || "";
-        const rawText = await res.text();
-        let list = [];
-        let sourceTime = "";
-
-        if (contentType.includes("json") || rawText.trim().startsWith("{") || rawText.trim().startsWith("[")) {
-          const parsed = JSON.parse(rawText);
-          list = Array.isArray(parsed) ? parsed : (parsed.races || []);
-          if (parsed.updatedAt) {
-            sourceTime = new Date(parsed.updatedAt).toLocaleString("zh-TW", { hour12: false });
-          }
-        } else {
-          list = parseCSV(rawText);
-        }
-
-        const cleaned = list.filter(r => r.id && r.name && r.date);
-        if (cleaned.length === 0) throw new Error("來源資料為空");
-
-        RACES = cleaned;
-        const nowLabel = sourceTime || new Date().toLocaleString("zh-TW", { hour12: false });
-        localStorage.setItem(CACHE_KEY, JSON.stringify(RACES));
-        localStorage.setItem(META_KEY, nowLabel);
-
-        updateStats();
-        renderRaces();
-        renderTimeline();
-        setSyncStatus(`已同步最新資料（資料時間：${nowLabel}）`);
-      } catch (err) {
-        console.warn("同步失敗，退回快取或預設資料：", err);
-        setSyncStatus(`快取／示範模式（上次同步：${localStorage.getItem(META_KEY) || "無"}）`);
-      }
-    }
-
-    async function triggerAndSync() {
-      const btn = document.getElementById("search-btn");
-      if (btn) btn.disabled = true;
-      if (countdownTimer) clearInterval(countdownTimer);
-
-      setSyncStatus("正在連線雲端爬蟲搜尋最新賽事...");
-
-      try {
-        const res = await fetch(WORKER_URL, { method: "POST" });
-        const data = await res.json();
-
-        if (data.status === "triggered" || data.status === "running") {
-          let sec = 45;
-          countdownTimer = setInterval(() => {
-            sec--;
-            setSyncStatus(`雲端機器人正在搜尋各大報名網，約 ${sec} 秒後自動刷新...`);
-            if (sec <= 0) {
-              clearInterval(countdownTimer);
-              countdownTimer = null;
-              if (btn) btn.disabled = false;
-              syncRaces(true);
-            }
-          }, 1000);
-        } else if (data.status === "cooldown") {
-          await syncRaces(true);
-          if (btn) btn.disabled = false;
-          setSyncStatus(`已是最新資料（約 ${Math.max(1, 10 - data.waitMin)} 分鐘前剛更新過）`);
-        } else {
-          if (btn) btn.disabled = false;
-          await syncRaces(true);
-        }
-      } catch (err) {
-        console.error(err);
-        if (btn) btn.disabled = false;
-        await syncRaces(true);
-      }
-    }
-
-    function daysUntil(dateStr) {
-      if (!dateStr) return null;
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
-      const target = new Date(dateStr + "T00:00:00");
-      if (Number.isNaN(target.getTime())) return null;
-      return Math.ceil((target - today) / (1000 * 60 * 60 * 24));
-    }
-
-    function makeGoogleCalendarUrl(race) {
-      const d = (race.date || "").replace(/-/g, "");
-      const title = encodeURIComponent(race.name);
-      const details = encodeURIComponent(`組別：${(race.distances || []).join(" / ")}\n報名平台：${race.platform || ""}\n報名連結：${race.url || ""}`);
-      const location = encodeURIComponent(race.city || "");
-      return `https://calendar.google.com/calendar/render?action=TEMPLATE&text=${title}&dates=${d}/${d}&details=${details}&location=${location}`;
-    }
-
-    function toggleFav(id) {
-      if (favorites.includes(id)) {
-        favorites = favorites.filter(f => f !== id);
-      } else {
-        favorites.push(id);
-      }
-      localStorage.setItem(FAV_KEY, JSON.stringify(favorites));
-      updateStats();
-      renderRaces();
-      renderTimeline();
-    }
-
-    function toggleTag(btn, tag) {
-      if (selectedTags.has(tag)) {
-        selectedTags.delete(tag);
-        btn.classList.remove("active");
-      } else {
-        selectedTags.add(tag);
-        btn.classList.add("active");
-      }
-      renderRaces();
-    }
-
-    function resetFilters() {
-      document.getElementById("search-input").value = "";
-      document.getElementById("filter-region").value = "";
-      document.getElementById("filter-dist").value = "";
-      document.getElementById("filter-month").value = "";
-      document.getElementById("filter-status").value = "";
-      selectedTags.clear();
-      document.querySelectorAll(".tag-filter").forEach(el => el.classList.remove("active"));
-      renderRaces();
-    }
-
-    function switchTab(tab) {
-      document.getElementById("tab-all").classList.toggle("active", tab === "all");
-      document.getElementById("tab-fav").classList.toggle("active", tab === "fav");
-      document.getElementById("view-all").classList.toggle("hidden", tab !== "all");
-      document.getElementById("view-fav").classList.toggle("hidden", tab !== "fav");
-      if (tab === "fav") renderTimeline();
-    }
-
-    function updateStats() {
-      document.getElementById("fav-count").textContent = favorites.length;
-      document.getElementById("stat-total").textContent = `${RACES.length} 場`;
-      const openCount = RACES.filter(r => r.status === "open" || r.status === "soon").length;
-      document.getElementById("stat-open").textContent = `${openCount} 場`;
-
-      const upcoming = RACES
-        .map(r => ({ ...r, days: daysUntil(r.date) }))
-        .filter(r => r.days !== null && r.days >= 0)
-        .sort((a, b) => a.days - b.days);
-
-      if (upcoming.length > 0) {
-        document.getElementById("stat-next-days").textContent = `${upcoming[0].days} 天後`;
-        document.getElementById("stat-next-name").textContent = upcoming[0].name;
-      } else {
-        document.getElementById("stat-next-days").textContent = "--";
-        document.getElementById("stat-next-name").textContent = "目前無即將開跑賽事";
-      }
-    }
-
-    function renderRaces() {
-      const q = document.getElementById("search-input").value.trim().toLowerCase();
-      const region = document.getElementById("filter-region").value;
-      const dist = document.getElementById("filter-dist").value;
-      const month = document.getElementById("filter-month").value;
-      const status = document.getElementById("filter-status").value;
-
-      const filtered = RACES.filter(r => {
-        const matchQ = !q || r.name.toLowerCase().includes(q) || (r.city || "").toLowerCase().includes(q) || (r.platform || "").toLowerCase().includes(q);
-        const matchRegion = !region || r.region === region;
-        const matchDist = !dist || (r.distances || []).includes(dist);
-        const rMonth = r.date ? String(parseInt(r.date.split("-")[1], 10)) : "";
-        const matchMonth = !month || rMonth === month;
-        const matchStatus = !status || r.status === status;
-        const matchTags = selectedTags.size === 0 || [...selectedTags].every(t => (r.tags || []).includes(t));
-        return matchQ && matchRegion && matchDist && matchMonth && matchStatus && matchTags;
-      }).sort((a, b) => (a.date || "").localeCompare(b.date || ""));
-
-      const grid = document.getElementById("race-grid");
-      if (filtered.length === 0) {
-        grid.innerHTML = `<div class="empty-state">找不到符合條件的賽事，試試看清除部分篩選條件吧。</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(r => {
-        const days = daysUntil(r.date);
-        const weeks = days !== null && days >= 0 ? Math.floor(days / 7) : null;
-        const regDays = daysUntil(r.regDeadline);
-        const isFav = favorites.includes(r.id);
-
-        let regText = "待公布截止日";
-        if (r.status === "closed") regText = "留意簡章公告";
-        else if (regDays !== null) regText = regDays >= 0 ? `報名剩 ${regDays} 天` : "報名已截止";
-
+      document.getElementById("raceGrid").innerHTML = list.map((r) => {
+        const d = daysUntil(r.date);
+        const countdown = d === null ? "日期待定" : d >= 0 ? `${d} 天後開賽` : "已完賽";
+        const isClosed = r.status === "closed";
+        const regText = r.regDeadline ? `報名截止：${r.regDeadline}` : "待公布截止日";
         return `
           <article class="race-card">
             <div>
-              <div class="card-top">
-                <span class="status-badge status-${r.status || "open"}">
-                  <span class="status-dot"></span> ${r.statusText || "熱烈報名中"}
-                </span>
-                <button class="fav-btn ${isFav ? "active" : ""}" onclick="toggleFav('${r.id}')" title="${isFav ? "移除收藏" : "加入收藏"}">
-                  ${isFav ? "❤️" : "🤍"}
-                </button>
+              <div class="race-top">
+                <h2 class="race-title">${r.name}</h2>
+                <span class="pill ${isClosed ? "closed" : ""}">${r.statusText || "開放查詢"}</span>
               </div>
-
-              <h3 class="race-title">${r.name}</h3>
-              <div class="race-meta">
-                <span>📅 ${r.date} ｜ 📍 ${r.city || r.region}</span>
-                <span>⛰️ ${r.elevation || "未標註爬升"} ｜ 系統：${r.platform || "官網"}</span>
+              <div class="meta" style="margin-top:8px;">
+                <div>📅 ${r.date || "日期待定"}（${countdown}）</div>
+                <div>📍 ${r.city || r.region || "台灣"} · ${r.platform || "賽事官網"}</div>
+                <div>⏱ ${regText}</div>
               </div>
-
-              <div class="countdown-box">
-                <div class="cd-main">
-                  <span class="cd-num">${days !== null && days >= 0 ? days : "-"}</span>
-                  <span class="cd-unit">${days === null ? "未定" : (days >= 0 ? "天後開賽" : "已結束")}</span>
-                </div>
-                <div class="cd-sub">
-                  <div class="cd-weeks">${weeks !== null ? `約 ${weeks} 週` : "-"}</div>
-                  <div>${regText}</div>
-                </div>
-              </div>
-
-              <div class="pills-row">
-                ${(r.distances || []).map(d => `<span class="pill">${d}</span>`).join("")}
-                ${(r.tags || []).map(t => `<span class="pill pill-tag">#${t}</span>`).join("")}
+              <div class="tags" style="margin-top:10px;">
+                ${(r.distances || []).map((x) => `<span class="tag">${x}</span>`).join("")}
               </div>
             </div>
-
-            <div class="card-actions">
-              <a class="btn btn-outline" href="${makeGoogleCalendarUrl(r)}" target="_blank" rel="noopener">
-                📅 加行事曆
-              </a>
-              <a class="btn ${r.status === "closed" ? "btn-disabled" : "btn-primary"}" href="${r.url || "#"}" target="_blank" rel="noopener">
-                ${r.status === "closed" ? "查看官網" : "前往報名"}
-              </a>
+            <div class="card-foot">
+              <span>${r.elevation || "未標註爬升"}</span>
+              <a href="${r.url || "./planner.html"}" target="_blank" rel="noopener">前往報名 →</a>
             </div>
           </article>
         `;
-      }).join("");
+      }).join("") || `<div style="color:var(--muted);">沒有符合篩選條件的賽事。</div>`;
     }
 
-    function renderTimeline() {
-      const container = document.getElementById("timeline-container");
-      const favRaces = RACES
-        .filter(r => favorites.includes(r.id))
-        .sort((a, b) => (a.date || "").localeCompare(b.date || ""));
-
-      if (favRaces.length === 0) {
-        container.innerHTML = `<div class="empty-state">尚未收藏任何賽事。<br>回到「全台賽事」點擊愛心，即可建立你的年度個人賽事時間軸！</div>`;
-        return;
+    async function loadData(label = "已載入最新賽事清單") {
+      try {
+        const res = await fetch("./data/races.json?t=" + Date.now());
+        const data = await res.json();
+        races = Array.isArray(data.races) ? data.races : [];
+        const updated = data.updatedAt ? new Date(data.updatedAt).toLocaleString("zh-TW") : "未知";
+        document.getElementById("syncStatus").textContent = `${label}（最後更新：${updated}）`;
+        render();
+      } catch (err) {
+        document.getElementById("syncStatus").textContent = `讀取 races.json 失敗：${err.message}`;
       }
-
-      container.innerHTML = `
-        <h2 style="font-size: 1.2rem; margin-bottom: 8px;">我的年度賽事時間軸</h2>
-        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 16px;">
-          當兩場收藏的比賽間隔小於 21 天時，系統會自動標示恢復期撞期提醒。
-        </p>
-        ${favRaces.map((r, idx) => {
-          const days = daysUntil(r.date);
-          let warningHtml = "";
-          if (idx > 0 && favRaces[idx - 1].date && r.date) {
-            const prevDate = new Date(favRaces[idx - 1].date + "T00:00:00");
-            const currDate = new Date(r.date + "T00:00:00");
-            const gap = Math.round((currDate - prevDate) / (1000 * 60 * 60 * 24));
-            if (gap < 21) {
-              warningHtml = `<div class="conflict-warning">⚠️ 與前一場僅間隔 ${gap} 天，請注意賽後恢復與課表調整</div>`;
-            }
-          }
-          const [y, m, d] = (r.date || "---").split("-");
-          return `
-            <div class="timeline-item">
-              <div class="tl-date">
-                <small>${y}</small>
-                ${m}/${d}
-              </div>
-              <div class="tl-info">
-                <div style="font-weight: 800; font-size: 1.05rem;">${r.name}</div>
-                <div style="font-size: 0.85rem; color: var(--text-muted);">
-                  📍 ${r.city || r.region} ｜ 倒數 ${days !== null ? days : "-"} 天（約 ${days !== null ? Math.max(0, Math.floor(days / 7)) : "-"} 週）
-                </div>
-                ${warningHtml}
-              </div>
-              <div style="display:flex; gap:8px;">
-                <a class="btn btn-outline" href="${makeGoogleCalendarUrl(r)}" target="_blank" rel="noopener">加行事曆</a>
-                <button class="btn btn-outline" onclick="toggleFav('${r.id}')" style="color:var(--danger);">移除</button>
-              </div>
-            </div>
-          `;
-        }).join("")}
-      `;
     }
 
-    (function init() {
-      const cached = localStorage.getItem(CACHE_KEY);
-      if (cached) {
-        try {
-          const parsed = JSON.parse(cached);
-          if (Array.isArray(parsed) && parsed.length > 0) RACES = parsed;
-        } catch (_) {
-          localStorage.removeItem(CACHE_KEY);
+    document.getElementById("syncBtn").addEventListener("click", async () => {
+      const btn = document.getElementById("syncBtn");
+      const statusEl = document.getElementById("syncStatus");
+      btn.disabled = true;
+      statusEl.textContent = "雲端機器人正在觸發 GitHub Actions，約 45 秒後自動刷新...";
+
+      try {
+        const res = await fetch(WORKER_URL, { method: "POST" });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) {
+          statusEl.textContent = `觸發失敗（HTTP ${res.status} / ${data.code || ""}），請檢查 Worker 與 GH_TOKEN。`;
+          btn.disabled = false;
+          return;
         }
+        statusEl.textContent = data.status === "running"
+          ? "爬蟲已在執行中，45 秒後自動重新讀取..."
+          : "已觸發更新，45 秒後自動重新讀取...";
+
+        setTimeout(async () => {
+          await loadData("已完成同步");
+          btn.disabled = false;
+        }, 45000);
+      } catch (err) {
+        statusEl.textContent = `連線 Worker 失敗：${err.message}`;
+        btn.disabled = false;
       }
-      updateStats();
-      renderRaces();
-      syncRaces(false);
-    })();
+    });
+
+    ["qInput", "regionSelect", "distSelect"].forEach((id) => {
+      document.getElementById(id).addEventListener("input", render);
+    });
+
+    loadData();
   </script>
 </body>
 </html>
