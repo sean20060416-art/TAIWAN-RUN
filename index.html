@@ -6,17 +6,20 @@
   <title>TW RUN — 2027 台灣路跑與馬拉松</title>
   <style>
     :root {
-      --bg: #f6f6f3;
+      --bg: #f3f6fb;
       --surface: #ffffff;
-      --ink: #141618;
-      --muted: #6e747c;
-      --line: #e4e6e1;
-      --accent: #1d4ed8;
-      --accent-soft: #eef3ff;
-      --open-bg: #eef7f1;
-      --open-ink: #1c6b3a;
-      --closed-bg: #f3f4f6;
-      --closed-ink: #5f6670;
+      --navy: #0b192c;
+      --blue: #1d4ed8;
+      --blue-hover: #1e40af;
+      --blue-soft: #eaf1ff;
+      --blue-line: #d4e0f4;
+      --ink: #0f1c2e;
+      --muted: #5d6f89;
+      --line: #dce4f0;
+      --open-bg: #e8f1ff;
+      --open-ink: #1d4ed8;
+      --closed-bg: #eef2f6;
+      --closed-ink: #64748b;
     }
 
     * { box-sizing: border-box; }
@@ -24,7 +27,9 @@
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Inter", "Noto Sans TC", sans-serif;
-      background: var(--bg);
+      background:
+        radial-gradient(900px 420px at 85% -10%, rgba(29, 78, 216, 0.08), transparent 65%),
+        var(--bg);
       color: var(--ink);
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
@@ -36,10 +41,10 @@
       padding: 0 24px;
     }
 
-    /* 頂部導覽 */
+    /* 頂部玻璃感導覽列 */
     header {
-      background: rgba(246, 246, 243, 0.88);
-      backdrop-filter: blur(12px);
+      background: rgba(243, 246, 251, 0.85);
+      backdrop-filter: blur(14px);
       border-bottom: 1px solid var(--line);
       position: sticky;
       top: 0;
@@ -56,14 +61,22 @@
 
     .brand {
       display: flex;
-      align-items: baseline;
+      align-items: center;
       gap: 12px;
       text-decoration: none;
-      color: var(--ink);
+      color: var(--navy);
+    }
+
+    .brand-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 0 4px rgba(29, 78, 216, 0.14);
     }
 
     .brand-mark {
-      font-size: 20px;
+      font-size: 19px;
       font-weight: 800;
       letter-spacing: 0.14em;
     }
@@ -73,6 +86,8 @@
       color: var(--muted);
       letter-spacing: 0.08em;
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding-left: 12px;
+      border-left: 1px solid var(--line);
     }
 
     @media (max-width: 640px) {
@@ -89,44 +104,47 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 6px;
       height: 36px;
-      padding: 0 14px;
+      padding: 0 15px;
       border-radius: 999px;
-      border: 1px solid var(--line);
+      border: 1px solid var(--blue-line);
       background: var(--surface);
-      color: var(--ink);
+      color: var(--navy);
       font-size: 13px;
       font-weight: 600;
       text-decoration: none;
       cursor: pointer;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      transition: all 0.16s ease;
     }
 
     .btn:hover {
-      border-color: #c7cbd1;
-      background: #fafaf8;
+      border-color: var(--blue);
+      color: var(--blue);
+      background: var(--blue-soft);
     }
 
     .btn-primary {
-      background: var(--ink);
-      border-color: var(--ink);
+      background: var(--blue);
+      border-color: var(--blue);
       color: #fff;
+      box-shadow: 0 4px 14px rgba(29, 78, 216, 0.22);
     }
 
     .btn-primary:hover {
-      background: #272b30;
-      border-color: #272b30;
+      background: var(--blue-hover);
+      border-color: var(--blue-hover);
+      color: #fff;
     }
 
     .btn:disabled {
       opacity: 0.55;
       cursor: not-allowed;
+      box-shadow: none;
     }
 
-    /* 主視覺標題區 */
+    /* 主視覺區 */
     .hero {
-      padding: 40px 0 28px;
+      padding: 44px 0 30px;
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
@@ -137,37 +155,45 @@
 
     .hero-eyebrow {
       font-size: 11px;
-      font-weight: 600;
-      letter-spacing: 0.14em;
+      font-weight: 700;
+      letter-spacing: 0.16em;
       text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 8px;
+      color: var(--blue);
+      margin-bottom: 10px;
     }
 
     .hero h1 {
       margin: 0;
-      font-size: clamp(28px, 4vw, 42px);
+      font-size: clamp(30px, 4.2vw, 44px);
       font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
+      color: var(--navy);
+      letter-spacing: -0.025em;
+      line-height: 1.12;
     }
 
     .hero-stats {
       display: flex;
-      gap: 28px;
+      gap: 32px;
       align-items: baseline;
     }
 
     .stat-num {
-      font-size: 28px;
+      font-size: 32px;
       font-weight: 800;
+      color: var(--blue);
       font-variant-numeric: tabular-nums;
       letter-spacing: -0.02em;
+      line-height: 1.1;
+    }
+
+    .stat-num.navy {
+      color: var(--navy);
     }
 
     .stat-label {
       font-size: 12px;
       color: var(--muted);
+      margin-top: 2px;
     }
 
     /* 篩選工具列 */
@@ -188,7 +214,7 @@
     }
 
     .input, .select {
-      height: 38px;
+      height: 40px;
       padding: 0 14px;
       border: 1px solid var(--line);
       border-radius: 10px;
@@ -196,6 +222,7 @@
       color: var(--ink);
       font-size: 13px;
       outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     .input {
@@ -205,7 +232,8 @@
     }
 
     .input:focus, .select:focus {
-      border-color: var(--ink);
+      border-color: var(--blue);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
     }
 
     .sync-status {
@@ -225,18 +253,19 @@
     .card {
       background: var(--surface);
       border: 1px solid var(--line);
-      border-radius: 14px;
-      padding: 20px;
+      border-radius: 16px;
+      padding: 22px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
       gap: 16px;
-      transition: border-color 0.15s ease, transform 0.15s ease;
+      transition: border-color 0.16s ease, transform 0.16s ease, box-shadow 0.16s ease;
     }
 
     .card:hover {
-      border-color: #b8bec6;
+      border-color: #b4c8ea;
       transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(11, 25, 44, 0.06);
     }
 
     .card-head {
@@ -250,7 +279,7 @@
       font-size: 11px;
       font-weight: 700;
       letter-spacing: 0.04em;
-      padding: 3px 9px;
+      padding: 4px 10px;
       border-radius: 999px;
       background: var(--open-bg);
       color: var(--open-ink);
@@ -267,21 +296,28 @@
       color: var(--muted);
       font-size: 11px;
       font-weight: 600;
-      padding: 3px 10px;
+      padding: 4px 11px;
       border-radius: 999px;
       cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .fav-btn:hover {
+      border-color: var(--blue);
+      color: var(--blue);
     }
 
     .fav-btn.active {
-      background: var(--accent-soft);
-      border-color: var(--accent);
-      color: var(--accent);
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #fff;
     }
 
     .card-title {
-      margin: 10px 0 0;
+      margin: 12px 0 0;
       font-size: 17px;
       font-weight: 700;
+      color: var(--navy);
       line-height: 1.4;
       letter-spacing: -0.01em;
     }
@@ -299,24 +335,26 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-end;
-      padding: 12px 14px;
-      background: var(--bg);
-      border-radius: 10px;
+      padding: 14px 16px;
+      background: linear-gradient(135deg, #f0f5ff 0%, #f6f9fe 100%);
+      border: 1px solid #e1ebfa;
+      border-radius: 12px;
     }
 
     .cd-num {
-      font-size: 28px;
+      font-size: 30px;
       font-weight: 800;
+      color: var(--blue);
       line-height: 1;
       font-variant-numeric: tabular-nums;
-      letter-spacing: -0.02em;
+      letter-spacing: -0.03em;
     }
 
     .cd-unit {
       font-size: 12px;
       color: var(--muted);
-      margin-left: 4px;
-      font-weight: 500;
+      margin-left: 5px;
+      font-weight: 600;
     }
 
     .cd-right {
@@ -334,11 +372,11 @@
     .tag {
       font-size: 11px;
       font-weight: 600;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 6px;
-      border: 1px solid var(--line);
-      color: #3a4048;
-      background: #fff;
+      border: 1px solid var(--blue-line);
+      color: var(--navy);
+      background: #f8fbff;
     }
 
     .card-foot {
@@ -352,12 +390,15 @@
     }
 
     .link-out {
-      color: var(--accent);
+      color: var(--blue);
       font-weight: 700;
       text-decoration: none;
     }
 
-    .link-out:hover { text-decoration: underline; }
+    .link-out:hover {
+      color: var(--navy);
+      text-decoration: underline;
+    }
 
     .empty {
       grid-column: 1 / -1;
@@ -365,8 +406,8 @@
       padding: 56px 20px;
       color: var(--muted);
       background: var(--surface);
-      border: 1px dashed var(--line);
-      border-radius: 14px;
+      border: 1px dashed var(--blue-line);
+      border-radius: 16px;
     }
   </style>
 </head>
@@ -374,6 +415,7 @@
   <header>
     <div class="wrap nav">
       <a class="brand" href="./index.html">
+        <span class="brand-dot"></span>
         <span class="brand-mark">TW RUN</span>
         <span class="brand-meta">2027 SEASON · 25.03°N 121.56°E</span>
       </a>
@@ -396,7 +438,7 @@
           <div class="stat-label">收錄賽事</div>
         </div>
         <div>
-          <div class="stat-num" id="statFav">0</div>
+          <div class="stat-num navy" id="statFav">0</div>
           <div class="stat-label">已收藏</div>
         </div>
       </div>
